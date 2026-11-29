@@ -929,11 +929,14 @@
   color: var(--db-text-3);
 }
 .db-menu-keys {
+  min-width: 0;
   margin-left: auto;
-  padding-left: 16px;
+  padding: 0 0 0 16px;
+  border: 0;
+  background: none;
   color: var(--db-text-3);
   font: inherit;
-  font-size: 0.85em;
+  font-size: 0.9em;
 }
 .db-menu-item:is(:hover, :focus):not([disabled]) .db-menu-keys {
   color: inherit;

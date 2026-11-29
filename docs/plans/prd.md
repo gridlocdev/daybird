@@ -193,7 +193,7 @@ All views share: the shown date (the anchor), the selected occurrence (at most o
 ### §6.4 Agenda
 
 - A list of occurrences starting at the anchor (today when opened from **Today**), grouped under sticky day headings ("Today", "Tomorrow", "Thursday, November 19"); days with nothing are skipped. Each row: time range (or "All day"), colour dot, title, location.
-- Loads 60 more days when the end of the list scrolls into view, or with **Show 60 More Days** beside "Up to <date>" at the end. **Show Earlier** at the top adds the 60 days before, shown faded like past events elsewhere, so looking back is possible but never the first thing seen. A new anchor (**Today**, ‹ ›, a date in the mini month) starts the list again at it. Empty: "No events in the next N days. The list reaches <date>." Clicking a row selects the event.
+- Loads 60 more days when the end of the list scrolls into view, or with **Show 60 More Days** beside "Up to <date>" at the end. **Show Earlier** at the top adds the 60 days before, shown faded like past events elsewhere, so looking back is possible but never the first thing seen. A new anchor (**Today**, ‹ ›, a date in the mini month) starts the list again at it. Empty: "No events in the next N days. The list reaches <date>." Clicking a row selects the event. ↑ ↓ select the row above or below as drawn (the first or last when none is), and focus follows; nothing moves in time here. Deleting the selected event selects the next row, or the one before when it was last.
 - Search results use the same list (§10).
 
 ### §6.5 Moving through time
@@ -278,7 +278,7 @@ All views share: the shown date (the anchor), the selected occurrence (at most o
 
 ## §10 Search
 
-- The search field sits at the right end of the toolbar. ⌘F or / focuses it. Typing lists the occurrences whose title, location or notes hold every typed word (case- and accent-insensitive) in the Agenda list, in the view's place, from a year back to two years ahead, nearest first: today and later days in order, then earlier days, latest first. The list stops after about 300 results and says so. Enter shows the first in its day, selected, and clears the search; Escape clears it and the view comes back.
+- The search field sits at the right end of the toolbar. ⌘F or / focuses it. Typing lists the occurrences whose title, location or notes hold every typed word (case- and accent-insensitive) in the Agenda list, in the view's place, from a year back to two years ahead, nearest first: today and later days in order, then earlier days, latest first. The list stops after about 300 results and says so. Enter shows the first in its day, selected, and clears the search; Escape clears it and the view comes back. The results keep Agenda's keys: ↑ ↓ move through the rows, and a deleted event's row hands the selection to the next. ← → and the move keys do nothing while results show.
 - Empty: "No events match "<text>"."
 
 ## §11 Import and export

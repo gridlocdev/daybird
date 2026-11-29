@@ -21,6 +21,7 @@ import {
   type TimeValue,
 } from '@daybird/core';
 import type { AppController, OccurrenceRef } from './controller.ts';
+import { afterDelete } from './listCursor.ts';
 
 let groups = 0;
 const newGroup = () => `popover-${++groups}`;
@@ -183,10 +184,11 @@ export function deleteEvent(app: AppController, ref: OccurrenceRef): void {
 function deleteWith(app: AppController, ref: OccurrenceRef, scope: Scope): void {
   const session = app.session.peek()!;
   const title = titleOf(app, ref);
+  const then = afterDelete(app, ref, scope === 'this');
   attempt(app, 'delete the event', () => {
     const next = deleteOccurrence(session.workspace.peek(), session.editContext(), ref, scope);
     if (!session.commit(`Delete ${title}`, next)) return;
-    app.select(null);
+    app.select(then);
     app.say(`Deleted ${title}.`, { action: { label: 'Undo', run: () => app.undo() } });
   });
 }

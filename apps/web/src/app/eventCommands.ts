@@ -5,6 +5,7 @@
 import type { CommandSpec } from '@daybird/ui';
 import type { AppController } from './controller.ts';
 import { deleteEvent, openEditor } from './eventActions.ts';
+import { listShown, stepList } from './listCursor.ts';
 import {
   canChange,
   copyEvent,
@@ -35,7 +36,7 @@ export function eventCommands(app: AppController): CommandSpec[] {
     return !!ref && canChange(app, ref);
   };
   /** The arrow keys move events only where the view shows them on a grid. */
-  const movable = () => changeable() && ['day', 'week', 'month'].includes(app.view.value);
+  const movable = () => changeable() && !app.timeStill() && ['day', 'week', 'month'].includes(app.view.value);
   const onSelected = (fn: (ref: NonNullable<ReturnType<typeof selected>>) => void) => () => {
     const ref = selected();
     if (ref) fn(ref);
@@ -132,6 +133,28 @@ export function eventCommands(app: AppController): CommandSpec[] {
       keywords: 'clear selection none',
       enabled: hasSelection,
       run: () => app.select(null),
+    },
+    {
+      id: 'event.previousInList',
+      title: 'Select Previous Event',
+      description: 'Select the event above in Agenda or the search results.',
+      group: 'Edit',
+      shortcuts: ['up'],
+      keywords: 'list row cursor',
+      keysOnly: true,
+      enabled: () => listShown(app),
+      run: () => stepList(app, -1),
+    },
+    {
+      id: 'event.nextInList',
+      title: 'Select Next Event',
+      description: 'Select the event below in Agenda or the search results.',
+      group: 'Edit',
+      shortcuts: ['down'],
+      keywords: 'list row cursor',
+      keysOnly: true,
+      enabled: () => listShown(app),
+      run: () => stepList(app, 1),
     },
     {
       id: 'event.earlier',

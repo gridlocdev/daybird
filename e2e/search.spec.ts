@@ -52,4 +52,39 @@ test.describe('Search', () => {
     await expect(field(page)).toHaveValue('');
     await expect(day).toBeVisible();
   });
+
+  test('↑ ↓ move through the results, and a delete leaves the cursor on the next one', async ({ page }) => {
+    await page.keyboard.press('/');
+    await page.keyboard.type('n');
+    const rows = results(page).getByRole('button');
+    await expect(rows).toHaveCount(3);
+    const names = await rows.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? ''));
+    const row = (i: number) => results(page).getByRole('button', { name: names[i], exact: true });
+    const on = async (i: number) => {
+      await expect(row(i)).toBeFocused();
+      await expect(row(i)).toHaveAttribute('aria-pressed', 'true');
+    };
+    await row(0).click();
+    await on(0);
+    await page.keyboard.press('ArrowDown');
+    await on(1);
+    await page.keyboard.press('ArrowDown');
+    await on(2);
+    await page.keyboard.press('ArrowDown');
+    await on(2);
+    await page.keyboard.press('ArrowUp');
+    await on(1);
+    // Nothing moved in time: the names (with their times) are the same.
+    await expect(rows).toHaveCount(3);
+
+    await page.keyboard.press('Delete');
+    await expect(rows).toHaveCount(2);
+    await on(2);
+    await page.keyboard.press('ArrowUp');
+    await on(0);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Delete');
+    await expect(rows).toHaveCount(1);
+    await on(0);
+  });
 });

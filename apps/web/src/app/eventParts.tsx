@@ -1,11 +1,13 @@
 /** Pieces every view draws events with (PRD §6): the words for an event, and a bar across days. */
 import { textOn, timeLabel, type Bar, type Calendar, type Occurrence } from '@daybird/core';
-import { sameOccurrence, type AppController, type OccurrenceRef } from './controller.ts';
+import { sameOccurrence, type AppController } from './controller.ts';
 import { dragHandlers, justDragged } from './dragMove.ts';
 import { openEditor } from './eventActions.ts';
 
+import { occurrenceKey } from './listCursor.ts';
+
 /** How an occurrence is marked in the page, for the popover to sit beside it. */
-export const occurrenceKey = (o: OccurrenceRef): string => `${o.calendarId}/${o.uid}/${o.key ?? ''}`;
+export { occurrenceKey };
 
 /** The 12/24-hour setting as the formatter's option: the locale's own when "locale". */
 export const HOUR12 = { locale: undefined, '12': true, '24': false } as const;
