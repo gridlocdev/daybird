@@ -221,7 +221,8 @@ export function ScopeDialog({ app }: { readonly app: AppController }) {
     <Dialog
       title={q.action === 'delete' ? 'Delete a repeating event?' : 'Change a repeating event?'}
       onClose={() => answerScope(app, null)}
-      onSubmit={() => answerScope(app, ruleChange ? 'future' : 'this')}
+      // A delete is never answered by ⌘Enter.
+      onSubmit={q.action === 'delete' ? undefined : () => answerScope(app, ruleChange ? 'future' : 'this')}
       actions={
         <>
           <button type="button" class="db-button" onClick={() => answerScope(app, null)}>

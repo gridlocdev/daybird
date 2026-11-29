@@ -152,6 +152,7 @@ test.describe('Creating and editing events', () => {
     await expect(notes).toHaveValue('Bring slides\nand coffee');
     await page.keyboard.press('ControlOrMeta+Enter');
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(event(page, 'Standup')).toBeVisible();
     await expect.poll(() => privateText(page, 'Work.ics')).toContain('DESCRIPTION:Bring slides\\nand coffee');
   });
 });

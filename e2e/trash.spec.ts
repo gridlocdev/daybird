@@ -87,6 +87,10 @@ test.describe('Trash', () => {
     await page.getByRole('menuitem', { name: 'Empty Trash…' }).click();
     const ask = page.getByRole('dialog', { name: 'Empty Trash?' });
     await expect(ask).toContainText('1 event will be deleted for good.');
+    // ⌘Enter never runs a destructive button: Cancel stays the default.
+    await page.keyboard.press('ControlOrMeta+Enter');
+    await expect(ask).toBeVisible();
+    await expect(ask.getByRole('button', { name: 'Empty Trash' })).not.toHaveAttribute('title');
     await ask.getByRole('button', { name: 'Empty Trash' }).click();
     await expect(trashRow(page)).toHaveAccessibleName('Trash, empty');
     await expect.poll(() => privateText(page, '.daybird/trash.ics')).not.toContain('Standup');

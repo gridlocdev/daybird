@@ -49,11 +49,12 @@ export function Dialog(props: {
       box.current;
     if (!root?.contains(document.activeElement)) first?.focus();
     // The button ⌘Enter presses says so in its tooltip, as the toolbar's buttons name their keys.
-    const primary = props.onSubmit
-      ? root?.querySelector<HTMLElement>(
-          '.db-dialog-actions [type="submit"], .db-dialog-actions .db-button-primary, .db-dialog-actions > button:only-child',
-        )
-      : null;
+    const primary =
+      props.onSubmit && !root?.querySelector(DESTRUCTIVE)
+        ? root?.querySelector<HTMLElement>(
+            '.db-dialog-actions [type="submit"], .db-dialog-actions .db-button-primary, .db-dialog-actions > button:only-child',
+          )
+        : null;
     if (primary && !primary.title) primary.title = `${primary.textContent?.trim() ?? ''} (${SUBMIT_KEYS})`;
     return () => returnFocus(previous, props.anchor?.() ?? null);
   }, []);
@@ -81,7 +82,8 @@ export function Dialog(props: {
           } else if (props.onSubmit && isSubmitKey(e)) {
             e.preventDefault();
             e.stopPropagation();
-            ref.current?.requestSubmit();
+            // Never a destructive action (a red Delete or Empty Trash): that takes a deliberate click or Return on it.
+            if (!ref.current?.querySelector(DESTRUCTIVE)) ref.current?.requestSubmit();
           } else if (isUndoKey(e) && !keepsOwnUndo(e.target)) {
             // The browser's own undo would take back typing in a field behind the dialog, and move the keyboard
             // there. A text field in the dialog keeps its undo.
@@ -111,6 +113,9 @@ export function Dialog(props: {
 
 /** The label for ⌘Enter, the key that presses a dialog's main button from any field in it. */
 const SUBMIT_KEYS = isMac ? '⌘↩' : 'Ctrl+Enter';
+
+/** A dialog whose submit button destroys something: ⌘Enter leaves it alone. */
+const DESTRUCTIVE = '.db-dialog-actions [type="submit"].db-button-danger';
 
 /** Input types that hold typed text, so ⌘Z in them undoes typing. A radio or checkbox has none. */
 const TEXT_INPUTS = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
