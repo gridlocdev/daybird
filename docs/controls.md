@@ -28,7 +28,7 @@ Single-letter keys only work when you aren't typing in a box.
 | Cut, copy, paste | **⌘X**, **⌘C**, **⌘V** | **Ctrl+X**, **Ctrl+C**, **Ctrl+V** |
 | Duplicate | **⌘D** | **Ctrl+D** |
 | Event menu, or New Event Here and Paste on empty grid | Right-click | Right-click |
-| Close the popover | **Return** in the title, **Esc**, or click outside | **Enter** in the title, **Esc**, or click outside |
+| Close the popover | **Return** in the title, **⌘↩** from any field, **Esc**, or click outside | **Enter** in the title, **Ctrl+Enter** from any field, **Esc**, or click outside |
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
@@ -73,11 +73,12 @@ Single-letter keys only work when you aren't typing in a box.
 
 ## App and help
 
-| Action                                      | macOS         | Windows / Linux   |
-| ------------------------------------------- | ------------- | ----------------- |
-| Open Calendar Folder… (desktop app)         | **⌘O**        | **Ctrl+O**        |
-| Settings                                    | **⌘,**        | **Ctrl+,**        |
-| Command menu                                | **⌘K**        | **Ctrl+K**        |
-| Keyboard Shortcuts                          | **⌘/**        | **Ctrl+/**        |
-| Next / previous command in the command menu | **↓** / **↑** | **Down** / **Up** |
-| Close a window or menu                      | **⎋**         | **Esc**           |
+| Action                                                         | macOS         | Windows / Linux   |
+| -------------------------------------------------------------- | ------------- | ----------------- |
+| Open Calendar Folder… (desktop app)                            | **⌘O**        | **Ctrl+O**        |
+| Settings                                                       | **⌘,**        | **Ctrl+,**        |
+| Command menu                                                   | **⌘K**        | **Ctrl+K**        |
+| Keyboard Shortcuts                                             | **⌘/**        | **Ctrl+/**        |
+| Next / previous command in the command menu                    | **↓** / **↑** | **Down** / **Up** |
+| Close a window or menu                                         | **⎋**         | **Esc**           |
+| Press a dialog’s main button (Done, OK, Create) from any field | **⌘↩**        | **Ctrl+Enter**    |

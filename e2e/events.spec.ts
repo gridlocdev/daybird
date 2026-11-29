@@ -139,4 +139,19 @@ test.describe('Creating and editing events', () => {
     await expect(popover(page).getByLabel('Start date')).toHaveValue('2026-11-23');
     await expect(popover(page).getByLabel('End date')).toHaveValue('2026-11-25');
   });
+
+  test('⌘Enter closes the popover from Notes, where plain Enter adds a line', async ({ page }) => {
+    await event(page, 'Standup').dblclick();
+    const done = popover(page).getByRole('button', { name: 'Done' });
+    await expect(done).toHaveAttribute('title', /\((⌘↩|Ctrl\+Enter)\)$/);
+    const notes = popover(page).getByRole('textbox', { name: 'Notes' });
+    await notes.click();
+    await page.keyboard.type('Bring slides');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('and coffee');
+    await expect(notes).toHaveValue('Bring slides\nand coffee');
+    await page.keyboard.press('ControlOrMeta+Enter');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect.poll(() => privateText(page, 'Work.ics')).toContain('DESCRIPTION:Bring slides\\nand coffee');
+  });
 });

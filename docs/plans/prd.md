@@ -213,7 +213,7 @@ All views share: the shown date (the anchor), the selected occurrence (at most o
 
 ### §7.2 The event popover
 
-- Opens beside the event (right, else left, else below), with an arrow at it. Escape, a click outside, or Enter in the title closes it. Every change saves as you go, with the whole open-to-close as one undo step.
+- Opens beside the event (right, else left, else below), with an arrow at it. Escape, a click outside, Enter in the title, or ⌘Enter (Ctrl+Enter) from any field closes it. Every change saves as you go, with the whole open-to-close as one undo step.
 - Fields: title; location; all-day toggle; start and end (date and time; changing the start moves the end to keep the length); time zone (shown only when time zone support, "Show events in other time zones" in Settings, is on, or the event already has a zone other than the display zone); repeat (§8.1); calendar (coloured menu); reminders (§9); URL; notes (plain text, multi-line).
 - A repeating occurrence's changes are held until the popover closes, then the This/Future/All question (§8.2) applies them at once; Cancel drops them. A calendar that can't be changed shows its fields disabled.
 - Footer: **Delete** as quiet red text at the left, and **Done** filled at the right. Read-only fields (from an unreadable property, §3.2) list below.
@@ -290,6 +290,8 @@ All views share: the shown date (the anchor), the selected occurrence (at most o
 ## §12 Commands and keys
 
 Every action is a command in one catalog feeding the keyboard, ⌘K, context menus, the native menu bar, toolbar buttons, the Keyboard Shortcuts window (⌘/) and `docs/controls.md`. Single-letter keys work only when focus isn't in a text field.
+
+In every dialog with a main button (Done, OK, Create…), ⌘Enter (Ctrl+Enter off macOS) presses it from any field, a multi-line one included, checking the fields as a click does; plain Enter keeps its usual meaning, and a key that's part of an IME composition is left alone. The button's tooltip names the key.
 
 The Keyboard Shortcuts window has **Press a Shortcut…**: until it stops, every key press is looked up in the catalog instead of run, and the window shows the keys and the command they're bound to (every one, when two share a key, and whether or not it's on right now), the wait for a sequence's second key, or "No command". No command runs meanwhile, from the keyboard or the menu bar. Escape is never taken: the first one leaves the mode, the next closes the window. The Stop button, closing the window, 15 s with no key press, or an error in the lookup also end it, and each removes the key capture.
 

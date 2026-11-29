@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { isComposingKey, isSubmitKey, isUndoKey } from '../commands/shortcut.ts';
+import { isComposingKey, isMac, isSubmitKey, isUndoKey } from '../commands/shortcut.ts';
 import { trapTab } from './focusTrap.ts';
 
 /**
@@ -48,6 +48,13 @@ export function Dialog(props: {
       ) ??
       box.current;
     if (!root?.contains(document.activeElement)) first?.focus();
+    // The button ⌘Enter presses says so in its tooltip, as the toolbar's buttons name their keys.
+    const primary = props.onSubmit
+      ? root?.querySelector<HTMLElement>(
+          '.db-dialog-actions [type="submit"], .db-dialog-actions .db-button-primary, .db-dialog-actions > button:only-child',
+        )
+      : null;
+    if (primary && !primary.title) primary.title = `${primary.textContent?.trim() ?? ''} (${SUBMIT_KEYS})`;
     return () => returnFocus(previous, props.anchor?.() ?? null);
   }, []);
   return (
@@ -101,6 +108,9 @@ export function Dialog(props: {
     </div>
   );
 }
+
+/** The label for ⌘Enter, the key that presses a dialog's main button from any field in it. */
+const SUBMIT_KEYS = isMac ? '⌘↩' : 'Ctrl+Enter';
 
 /** Input types that hold typed text, so ⌘Z in them undoes typing. A radio or checkbox has none. */
 const TEXT_INPUTS = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);

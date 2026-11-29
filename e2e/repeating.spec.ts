@@ -82,4 +82,19 @@ test.describe('Repeating events', () => {
       .dblclick();
     await expect(repeat(page)).toHaveValue('monthly');
   });
+
+  test('⌘Enter presses OK in the Custom dialog, but not while the interval is invalid', async ({ page }) => {
+    await event(page, 'Standup').dblclick();
+    await repeat(page).selectOption('Custom…');
+    const dialog = page.getByRole('dialog', { name: 'Custom Repeat' });
+    const interval = dialog.getByRole('spinbutton', { name: 'Interval' });
+    await interval.fill('0');
+    await page.keyboard.press('ControlOrMeta+Enter');
+    await expect(dialog).toBeVisible();
+    await interval.fill('2');
+    await page.keyboard.press('ControlOrMeta+Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(repeat(page)).toHaveValue('custom');
+    await expect(popover(page)).toBeVisible();
+  });
 });

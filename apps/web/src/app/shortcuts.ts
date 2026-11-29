@@ -37,6 +37,10 @@ function extras(mac: boolean): Partial<Record<CommandGroup, ShortcutLine[]>> {
         keys: mac ? [['↓'], ['↑'], ['⇥'], ['⇧⇥']] : [['Down'], ['Up'], ['Tab'], ['Shift+Tab']],
       },
       { title: 'Close a window or menu', keys: [[mac ? '⎋' : 'Esc']] },
+      {
+        title: 'Press a dialog’s main button (Done, OK, Create) from any field',
+        keys: [[mac ? '⌘↩' : 'Ctrl+Enter']],
+      },
     ],
   };
 }

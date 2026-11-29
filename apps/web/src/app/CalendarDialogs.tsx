@@ -56,6 +56,7 @@ export function CalendarDialogs({ app }: { readonly app: AppController }) {
         <Dialog
           title={`Colour of ${calendar!.name}`}
           onClose={close}
+          onSubmit={close}
           actions={
             <button type="button" class="db-button" onClick={close}>
               Done

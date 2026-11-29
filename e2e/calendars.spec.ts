@@ -133,4 +133,12 @@ test.describe('Sidebar calendars', () => {
     await expect.poll(() => trashNames(page)).toEqual([expect.stringMatching(/^Work .*\.ics$/)]);
     await expect(page.getByRole('status')).toContainText('Deleted Work.');
   });
+
+  test('⌘Enter in the name field adds the calendar, as Add does', async ({ page }) => {
+    await page.getByRole('button', { name: 'New Calendar', exact: true }).click();
+    await page.keyboard.type('Trips');
+    await page.keyboard.press('ControlOrMeta+Enter');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(row(page, 'Trips')).toBeVisible();
+  });
 });

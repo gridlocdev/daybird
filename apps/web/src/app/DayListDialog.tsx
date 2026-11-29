@@ -14,6 +14,7 @@ export function DayListDialog({ app, day }: { readonly app: AppController; reado
       title={formatPlainDate(day, app.locale, { weekday: 'long', month: 'long', day: 'numeric' })}
       class="db-day-list"
       onClose={close}
+      onSubmit={close}
       actions={
         <>
           <button type="button" class="db-button" onClick={() => app.openDay(day)}>

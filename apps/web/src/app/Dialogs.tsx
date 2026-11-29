@@ -214,6 +214,7 @@ function SettingsDialog({ app }: { readonly app: AppController }) {
     <Dialog
       title="Settings"
       onClose={() => app.close()}
+      onSubmit={() => app.close()}
       actions={
         <button type="button" class="db-button db-button-primary" onClick={() => app.close()}>
           Done

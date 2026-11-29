@@ -80,6 +80,7 @@ export function EventPopover({ app }: { readonly app: AppController }) {
       class="db-event-popover"
       anchor={() => findDrawn(ed.ref)}
       onClose={() => closeEditor(app, 'done')}
+      onSubmit={() => closeEditor(app, 'done')}
       onEscape={() => closeEditor(app, 'escape')}
       actions={
         <>
@@ -104,7 +105,8 @@ export function EventPopover({ app }: { readonly app: AppController }) {
           placeholder="New Event"
           onInput={text('title')}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.isComposing) {
+            // ⌘Enter is the dialog's, from every field.
+            if (e.key === 'Enter' && !e.isComposing && !e.metaKey && !e.ctrlKey) {
               e.preventDefault();
               closeEditor(app, 'done');
             }
@@ -219,6 +221,7 @@ export function ScopeDialog({ app }: { readonly app: AppController }) {
     <Dialog
       title={q.action === 'delete' ? 'Delete a repeating event?' : 'Change a repeating event?'}
       onClose={() => answerScope(app, null)}
+      onSubmit={() => answerScope(app, ruleChange ? 'future' : 'this')}
       actions={
         <>
           <button type="button" class="db-button" onClick={() => answerScope(app, null)}>
