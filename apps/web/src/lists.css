@@ -17,6 +17,8 @@
 }
 .db-search input {
   width: 160px;
+  min-height: 0;
+  padding: 0;
   border: 0;
   outline: 0; /* the field's box shows the ring */
   background: transparent;

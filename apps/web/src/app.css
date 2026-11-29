@@ -1107,6 +1107,12 @@
   min-width: 0;
   font: inherit;
 }
+.db-popover-row > :is(input[type='date'], input[type='time']) {
+  padding-inline: 6px;
+}
+.db-popover-row > input[type='date'] {
+  flex: 0 1 116px;
+}
 
 /* Moving and resizing (§7.3) */
 .db-event:not(.db-short)::after {

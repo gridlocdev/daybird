@@ -55,4 +55,36 @@ test.describe('Appearance', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('main', { name: 'Month view' })).toContainText('47');
   });
+
+  test('form controls share one finished look: selects leave room for their chevron, no default grips', async ({
+    page,
+  }) => {
+    await page.keyboard.press('n');
+    const popover = page.getByRole('dialog');
+    const style = (name: string, props: string[]) =>
+      popover.getByLabel(name, { exact: true }).evaluate((el, ps) => {
+        const cs = getComputedStyle(el);
+        return Object.fromEntries(ps.map((p) => [p, cs.getPropertyValue(p)]));
+      }, props);
+    const selects = popover.getByRole('combobox');
+    await expect(selects).toHaveCount(2);
+    for (const select of await selects.all()) {
+      const s = await select.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { appearance: cs.appearance, paddingRight: cs.paddingRight, size: cs.backgroundSize };
+      });
+      expect(s.appearance).toBe('none');
+      // The chevron sits 9px from the edge and is 12px wide; the text must stop before it.
+      expect(parseFloat(s.paddingRight)).toBeGreaterThan(parseFloat(s.size) + 9);
+    }
+    const notes = await style('Notes', ['resize']);
+    expect(notes.resize).toBe('none');
+    const allDay = await style('All-day', ['accent-color']);
+    expect(allDay['accent-color']).not.toBe('auto');
+    const title = await popover
+      .getByRole('textbox')
+      .first()
+      .evaluate((el) => getComputedStyle(el).outlineOffset);
+    expect(parseFloat(title)).toBeLessThan(0);
+  });
 });

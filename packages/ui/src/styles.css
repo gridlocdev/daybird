@@ -29,6 +29,9 @@
   --db-shadow: 0 12px 36px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08);
   --db-backdrop: rgba(0, 0, 0, 0.28);
   color-scheme: light;
+  --db-field: #ffffff;
+  /* The select's chevron (Lucide chevron-down) in --db-text-2: a data URL can't read a token. */
+  --db-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6068' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --db-radius: 6px;
   --db-toolbar: 52px;
   --db-title-size: 20px;
@@ -90,6 +93,8 @@
     --db-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
     --db-backdrop: rgba(0, 0, 0, 0.45);
     color-scheme: dark;
+    --db-field: #1c1c1e;
+    --db-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8b0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 }
 :root[data-theme='dark'] {
@@ -115,6 +120,8 @@
   --db-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
   --db-backdrop: rgba(0, 0, 0, 0.45);
   color-scheme: dark;
+  --db-field: #1c1c1e;
+  --db-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8b0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -161,6 +168,107 @@ textarea {
 :focus-visible {
   outline: var(--db-focus-ring);
   outline-offset: 1px;
+}
+
+/* Form controls: one look for every field, select and box (PRD §5.3). :where() keeps these at no weight, so a
+   component's own rule (the search field, the command menu) wins. The native picker, keys and screen-reader
+   behaviour stay the browser's. */
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'])),
+:where(select, textarea) {
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--db-line-strong);
+  border-radius: var(--db-radius);
+  background-color: var(--db-field);
+  color: var(--db-text);
+}
+/* One ring, drawn over the border, not a second line around it. */
+:where(input, select, textarea):focus-visible {
+  outline: var(--db-focus-ring);
+  outline-offset: -1px;
+}
+:where(input, select, textarea):disabled {
+  opacity: 0.5;
+}
+:where(input, textarea)::placeholder {
+  color: var(--db-text-3);
+  opacity: 1;
+}
+:where(select) {
+  appearance: none;
+  padding-right: 28px;
+  background-image: var(--db-chevron);
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 12px 12px;
+  text-overflow: ellipsis;
+}
+:where(textarea) {
+  min-height: 64px;
+  resize: none;
+  field-sizing: content;
+  max-height: 200px;
+}
+:where(input[type='checkbox'], input[type='radio']) {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--db-accent);
+}
+/* Number fields step with the arrow keys; the tiny spinners add nothing. */
+:where(input[type='number']) {
+  appearance: textfield;
+}
+:where(input[type='number'])::-webkit-inner-spin-button,
+:where(input[type='number'])::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+/* Dates and times keep the native picker; its button is quiet until pointed at. */
+:where(input[type='date'], input[type='time']) {
+  font-variant-numeric: tabular-nums;
+}
+:where(input[type='date'], input[type='time'])::-webkit-calendar-picker-indicator {
+  margin-left: 4px;
+  opacity: 0.45;
+  cursor: pointer;
+}
+:where(input[type='date'], input[type='time']):hover::-webkit-calendar-picker-indicator {
+  opacity: 0.8;
+}
+:where(input[type='time'])::-webkit-calendar-picker-indicator {
+  display: none;
+}
+:where(input[type='date'], input[type='time'])::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+:where(input[type='date'], input[type='time'])::-webkit-datetime-edit-text {
+  padding: 0 1px;
+  color: var(--db-text-3);
+}
+:where(input[type='date'], input[type='time'])::-webkit-datetime-edit-month-field:focus,
+:where(input[type='date'], input[type='time'])::-webkit-datetime-edit-day-field:focus,
+:where(input[type='date'], input[type='time'])::-webkit-datetime-edit-year-field:focus,
+:where(input[type='date'], input[type='time'])::-webkit-datetime-edit-hour-field:focus,
+:where(input[type='date'], input[type='time'])::-webkit-datetime-edit-minute-field:focus,
+:where(input[type='date'], input[type='time'])::-webkit-datetime-edit-ampm-field:focus {
+  border-radius: 3px;
+  background: var(--db-accent-soft);
+  color: var(--db-text);
+}
+:where(input[type='search'])::-webkit-search-cancel-button {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: var(--db-text-3);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  cursor: pointer;
+}
+/* Scroll bars in panels and lists follow the theme. */
+* {
+  scrollbar-color: var(--db-line-strong) transparent;
 }
 kbd {
   display: inline-block;
@@ -381,11 +489,6 @@ kbd {
 .db-field input:not([type='checkbox']) {
   justify-self: start;
   min-width: 160px;
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--db-line-strong);
-  border-radius: var(--db-radius);
-  background: var(--db-grid);
 }
 .db-field input[type='checkbox'] {
   justify-self: start;
@@ -417,6 +520,7 @@ kbd {
 }
 .db-palette input {
   width: 100%;
+  border-radius: 0;
   padding: 14px 16px;
   border: 0;
   border-bottom: 1px solid var(--db-line);
