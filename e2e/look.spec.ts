@@ -66,6 +66,11 @@ test.describe('Appearance', () => {
         const cs = getComputedStyle(el);
         return Object.fromEntries(ps.map((p) => [p, cs.getPropertyValue(p)]));
       }, props);
+    const title = await popover
+      .getByRole('textbox')
+      .first()
+      .evaluate((el) => getComputedStyle(el).outlineOffset);
+    expect(parseFloat(title)).toBeLessThan(0);
     const selects = popover.getByRole('combobox');
     await expect(selects).toHaveCount(2);
     for (const select of await selects.all()) {
@@ -79,12 +84,24 @@ test.describe('Appearance', () => {
     }
     const notes = await style('Notes', ['resize']);
     expect(notes.resize).toBe('none');
-    const allDay = await style('All-day', ['accent-color']);
-    expect(allDay['accent-color']).not.toBe('auto');
-    const title = await popover
-      .getByRole('textbox')
-      .first()
-      .evaluate((el) => getComputedStyle(el).outlineOffset);
-    expect(parseFloat(title)).toBeLessThan(0);
+    // All-day is the app's own 16px box, filled with the accent and a tick when checked, not the browser's grey box.
+    const allDay = popover.getByRole('checkbox', { name: 'All-day' });
+    const box = () =>
+      allDay.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return {
+          appearance: cs.appearance,
+          width: cs.width,
+          fill: cs.backgroundColor,
+          tick: cs.backgroundImage,
+        };
+      });
+    const off = await box();
+    expect(off).toMatchObject({ appearance: 'none', width: '16px', tick: 'none' });
+    await allDay.check();
+    const on = await box();
+    expect(on.tick).toContain('svg');
+    expect(on.fill).not.toBe(off.fill);
+    await allDay.uncheck();
   });
 });

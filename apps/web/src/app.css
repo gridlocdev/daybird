@@ -843,7 +843,7 @@
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: var(--db-cal);
+  --db-check: var(--db-cal);
   appearance: none;
   border: 2px solid var(--db-cal);
   border-radius: 3px;
