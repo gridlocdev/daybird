@@ -105,8 +105,22 @@ test.describe('Creating and editing events', () => {
     await page.keyboard.press('Delete');
     await expect(event(page, 'Standup')).toHaveCount(0);
     await expect(page.getByRole('status')).toContainText('Deleted Standup.');
-    await page.locator('.db-notice').getByRole('button', { name: 'Undo' }).click();
+    await page.getByRole('contentinfo').getByRole('button', { name: 'Undo' }).click();
     await expect(event(page, 'Standup')).toBeVisible();
+  });
+
+  test('Backspace deletes too, and both redo keys bring the change back after an undo', async ({ page }) => {
+    await event(page, 'Standup').click();
+    await page.keyboard.press('Backspace');
+    await expect(event(page, 'Standup')).toHaveCount(0);
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(event(page, 'Standup')).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+Shift+KeyZ');
+    await expect(event(page, 'Standup')).toHaveCount(0);
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(event(page, 'Standup')).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+KeyY');
+    await expect(event(page, 'Standup')).toHaveCount(0);
   });
 
   test('a change to a repeating event asks which occurrences it is for', async ({ page }) => {

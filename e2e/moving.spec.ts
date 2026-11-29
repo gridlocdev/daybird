@@ -105,7 +105,7 @@ test.describe('Moving and copying events', () => {
     await page.keyboard.press('ControlOrMeta+d');
     await expect(event(page, 'Standup')).toHaveCount(2);
     await page.keyboard.press('ControlOrMeta+c');
-    await expect(page.locator('.db-notice')).toContainText('Copied Standup');
+    await expect(page.getByRole('contentinfo')).toContainText('Copied Standup');
     await page.keyboard.press('Escape');
     await page.keyboard.press('j');
     await page.keyboard.press('ControlOrMeta+v');

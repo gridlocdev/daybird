@@ -23,7 +23,7 @@ async function openReadOnly(page: Page): Promise<void> {
   const chooser = page.waitForEvent('filechooser');
   await runCommand(page, 'Open Calendar Folder');
   await (await chooser).setFiles(FIXTURE);
-  await expect(page.locator('.db-status')).toContainText('basic (read-only)');
+  await expect(page.getByRole('contentinfo')).toContainText('basic (read-only)');
 }
 
 test.describe('Opening a folder in the browser', () => {
@@ -38,7 +38,7 @@ test.describe('Opening a folder in the browser', () => {
   test('a folder picked without showDirectoryPicker opens read-only with its calendars', async ({ page }) => {
     const errors = watchErrors(page);
     await openReadOnly(page);
-    await expect(page.locator('.db-status')).toContainText('Opened basic read-only.');
+    await expect(page.getByRole('contentinfo')).toContainText('Opened basic read-only.');
     const calendars = page.getByRole('list', { name: 'Calendars' });
     await expect(calendars).toContainText('Home');
     await expect(calendars).toContainText('Work');
@@ -51,7 +51,7 @@ test.describe('Opening a folder in the browser', () => {
     await openReadOnly(page);
     // Double-clicking empty grid would add an event; here it says why it can't.
     await page.getByRole('main', { name: 'Week view' }).dblclick({ position: { x: 300, y: 600 } });
-    await expect(page.locator('.db-status')).toContainText(REASON);
+    await expect(page.getByRole('contentinfo')).toContainText(REASON);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.keyboard.press('ControlOrMeta+KeyK');
     const menu = commandMenu(page);
@@ -63,7 +63,7 @@ test.describe('Opening a folder in the browser', () => {
     await expect(option).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Enter');
     await expect(menu).toBeHidden();
-    await expect(page.locator('.db-status')).toContainText(REASON);
+    await expect(page.getByRole('contentinfo')).toContainText(REASON);
 
     await expect(page.getByRole('button', { name: 'New Calendar' })).toBeDisabled();
     // N would add an event; in a read-only folder nothing happens to the calendars.
@@ -72,7 +72,7 @@ test.describe('Opening a folder in the browser', () => {
 
     // An event still opens, to read, with its fields off.
     await page.getByText('Planning meeting').dblclick();
-    const popover = page.locator('.db-event-popover');
+    const popover = page.getByRole('dialog', { name: /^Edit / });
     await expect(popover).toContainText(REASON);
     await expect(popover.getByRole('button', { name: 'Delete' })).toHaveCount(0);
     await page.keyboard.press('Escape');

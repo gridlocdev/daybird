@@ -21,11 +21,19 @@ test.describe('Appearance', () => {
     await settings.getByLabel('Time format').selectOption({ label: '24-hour' });
     await settings.getByLabel('Day starts at').selectOption('6');
     await page.keyboard.press('Escape');
-    await expect(page.locator('.db-hour-label', { hasText: /^13:00$/ })).toHaveCount(1);
+    await expect(page.getByRole('main').getByText('13:00', { exact: true })).toHaveCount(1);
     // A week without today opens at the first visible hour (§6.1).
     await page.keyboard.press('j');
-    const body = page.locator('.db-column-body');
-    const top = await body.evaluate((el) => el.scrollTop);
+    // The grid's scroll position, read from the element that scrolls around the first day's column.
+    const top = await page
+      .getByRole('main')
+      .getByRole('group', { name: /^\w+day, \w+ \d+$/ })
+      .first()
+      .evaluate((el) => {
+        let at: Element | null = el;
+        while (at && at.scrollHeight <= at.clientHeight) at = at.parentElement;
+        return at?.scrollTop ?? 0;
+      });
     // 48 px an hour: the grid opens just above 6:00, not at the 8:00 default.
     expect(top).toBeGreaterThan(5 * 48);
     expect(top).toBeLessThanOrEqual(6 * 48);
@@ -103,5 +111,16 @@ test.describe('Appearance', () => {
     expect(on.tick).toContain('svg');
     expect(on.fill).not.toBe(off.fill);
     await allDay.uncheck();
+  });
+
+  test('reduced motion turns off every transition and animation', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const today = page.getByRole('button', { name: 'Today' });
+    const motion = await today.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { transition: cs.transitionDuration, animation: parseFloat(cs.animationDuration) };
+    });
+    expect(motion.transition).toBe('0s');
+    expect(motion.animation).toBeLessThan(0.001);
   });
 });

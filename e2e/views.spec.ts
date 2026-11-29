@@ -57,6 +57,24 @@ test.describe('Calendar views', () => {
     }
   });
 
+  test('⌘1 to ⌘5 switch the view, and ⌥⌘S hides and shows the sidebar', async ({ page }) => {
+    for (const [digit, name] of [
+      ['1', 'Day'],
+      ['3', 'Month'],
+      ['4', 'Year'],
+      ['5', 'Agenda'],
+      ['2', 'Week'],
+    ] as const) {
+      await page.keyboard.press(`ControlOrMeta+Digit${digit}`);
+      await expect(view(page, name)).toBeVisible();
+    }
+    const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+    await page.keyboard.press('ControlOrMeta+Alt+KeyS');
+    await expect(sidebar).toBeHidden();
+    await page.keyboard.press('ControlOrMeta+Alt+KeyS');
+    await expect(sidebar).toBeVisible();
+  });
+
   test('the view buttons switch the view, and a reload keeps it', async ({ page }) => {
     await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'Month' }).click();
     await expect(view(page, 'Month')).toBeVisible();
@@ -122,7 +140,7 @@ test.describe('Week and Day', () => {
         'DTSTART:20261117T090000Z\nDTEND:20261117T100000Z\nSUMMARY:Standup',
       ]),
     });
-    const hint = page.locator('.db-grid-hint');
+    const hint = page.getByText(/^No events this (day|week)\./);
     await page.keyboard.press('w');
     await expect(hint).toHaveCount(0);
     await page.keyboard.press('j');

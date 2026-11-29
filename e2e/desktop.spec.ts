@@ -1,7 +1,16 @@
 // Desktop smoke test: the built Electron app starts headless (no window, Dock icon or system dialog) on a throwaway
 // profile and shows the calendar. `just e2e-desktop` builds it first. The throwaway profile matters: the app must
 // never read the owner's settings or calendars.
-import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,9 +86,10 @@ test.describe('Desktop, browser and NAS', () => {
         const window = await again.firstWindow();
         const errors = watchErrors(window);
         await waitForApp(window);
-        await expect(window.locator('.db-status .db-where'), 'the folder is remembered').toHaveText(
-          'Daybird',
-        );
+        await expect(
+          window.getByRole('contentinfo').getByText('Daybird', { exact: true }),
+          'the folder is remembered',
+        ).toHaveText('Daybird');
         await expect(window.getByRole('dialog')).toHaveCount(0);
         expect(errors).toEqual([]);
       } finally {
@@ -126,6 +136,80 @@ test.describe('Desktop, browser and NAS', () => {
         expect(errors).toEqual([]);
       } finally {
         await app.close();
+      }
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  });
+
+  test('the menu bar runs commands, and closing waits for the page to finish saving', async () => {
+    const temp = realpathSync(mkdtempSync(path.join(tmpdir(), 'daybird-e2e-')));
+    const folder = path.join(temp, 'Calendars');
+    cpSync(BASIC, folder, { recursive: true });
+    const saved = () =>
+      readdirSync(folder)
+        .filter((f) => f.endsWith('.ics'))
+        .map((f) => readFileSync(path.join(folder, f), 'utf8'))
+        .join('\n');
+    try {
+      const app = await electron.launch({
+        cwd: DESKTOP,
+        args: ['out/main.js'],
+        env: {
+          ...process.env,
+          DAYBIRD_HEADLESS: '1',
+          DAYBIRD_USER_DATA: path.join(temp, 'profile'),
+          DAYBIRD_DOCUMENTS: path.join(temp, 'Documents'),
+          DAYBIRD_FOLDER: folder,
+        },
+      });
+      let closed = false;
+      try {
+        const window = await app.firstWindow();
+        const errors = watchErrors(window);
+        await waitForApp(window);
+
+        // The page sends its commands to the native menu; choosing an item there runs it in the page.
+        const clickMenu = (label: string) =>
+          app.evaluate(({ Menu }, label) => {
+            const find = (items: Electron.MenuItem[]): Electron.MenuItem | undefined => {
+              for (const item of items) {
+                if (item.label === label) return item;
+                const inner = item.submenu ? find(item.submenu.items) : undefined;
+                if (inner) return inner;
+              }
+              return undefined;
+            };
+            const item = find(Menu.getApplicationMenu()?.items ?? []);
+            if (!item) return false;
+            item.click();
+            return true;
+          }, label);
+        await expect.poll(() => clickMenu('Month'), { message: 'the menu bar has Month' }).toBe(true);
+        await expect(window.getByRole('main', { name: 'Month view' })).toBeVisible();
+        await expect.poll(() => clickMenu('Week')).toBe(true);
+        await expect(window.getByRole('main', { name: 'Week view' })).toBeVisible();
+
+        // An edit still in the popover is saved before the window goes: the page answers the close request.
+        await window.keyboard.press('n');
+        const title = window.getByRole('dialog', { name: /^Edit / }).getByRole('textbox', { name: 'Title' });
+        await title.fill('Closing time');
+        const took = await app.evaluate(
+          ({ BrowserWindow }) =>
+            new Promise<number>((resolve) => {
+              const w = BrowserWindow.getAllWindows()[0]!;
+              const start = Date.now();
+              w.once('closed', () => resolve(Date.now() - start));
+              w.close();
+            }),
+        );
+        closed = true;
+        expect(took, 'the page answered before the 3 s fallback').toBeLessThan(3000);
+        expect(saved()).toContain('SUMMARY:Closing time');
+        expect(errors).toEqual([]);
+      } finally {
+        if (!closed) await app.close();
+        else await app.close().catch(() => undefined);
       }
     } finally {
       rmSync(temp, { recursive: true, force: true });
