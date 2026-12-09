@@ -201,7 +201,7 @@ function desktopFolders(bridge: DaybirdNative, app: () => AppController): Deskto
   const open = async (info: NativeFolder | null) => {
     if (!info) return;
     if (info.missing) {
-      app().folderPrompt.value = { missing: info.path };
+      app().folderPrompt.value = { missing: info.path, place: bridge.defaultPlace };
       return;
     }
     await openStore(app(), new NativeStore(bridge.files, info.name, info.path), snapshots);
@@ -210,7 +210,7 @@ function desktopFolders(bridge: DaybirdNative, app: () => AppController): Deskto
     start: async () => {
       const info = await bridge.folder.current();
       if (info) await open(info);
-      else app().folderPrompt.value = { missing: null };
+      else app().folderPrompt.value = { missing: null, place: bridge.defaultPlace };
     },
     choose: async () => open(await bridge.folder.choose()),
     useDefault: async () => open(await bridge.folder.useDefault()),

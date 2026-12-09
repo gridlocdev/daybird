@@ -12,6 +12,8 @@ export interface DaybirdNative {
   readonly version: string;
   /** 'unified': the window has no title bar and the page draws the toolbar row in its place (macOS). */
   readonly chrome: 'unified' | 'native';
+  /** Where the first start offers the Daybird folder: iCloud Drive's root on a Mac with it on, else Documents. */
+  readonly defaultPlace: 'iCloud Drive' | 'Documents';
   /** Replaces the menu bar. */
   setMenu(items: readonly NativeMenuItem[]): void;
   /** A menu bar item was chosen. */
@@ -26,7 +28,7 @@ export interface DaybirdNative {
     current(): Promise<NativeFolder | null>;
     /** Asks for a folder; null when the user cancelled. */
     choose(): Promise<NativeFolder | null>;
-    /** Opens Documents/Daybird, making it. */
+    /** Opens the Daybird folder in `defaultPlace`, making it. */
     useDefault(): Promise<NativeFolder | null>;
   };
   /** The window entered or left full screen. */

@@ -8,10 +8,12 @@ const arg = (name: string) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? '';
 const version = arg('daybird-version');
 const chrome = arg('daybird-chrome') === 'unified' ? 'unified' : 'native';
+const defaultPlace = arg('daybird-default-place') === 'iCloud Drive' ? 'iCloud Drive' : 'Documents';
 
 contextBridge.exposeInMainWorld('daybirdNative', {
   version,
   chrome,
+  defaultPlace,
   setMenu: (items: readonly NativeMenuItem[]) => ipcRenderer.send('daybird:set-menu', items),
   onCommand: (fn: (id: string) => void) => ipcRenderer.on('daybird:command', (_e, id: string) => fn(id)),
   onCloseRequested: (fn: () => void) => ipcRenderer.on('daybird:close-requested', () => fn()),

@@ -4,7 +4,7 @@ import path from 'node:path';
 export interface DataPaths {
   /** Overrides Electron's user-data folder, or null for the default. */
   readonly userData: string | null;
-  /** Overrides the Documents folder the first start offers (Documents/Daybird), or null for the real one. */
+  /** Overrides the folder the first start offers Daybird in (see `defaultParent`), or null for the real one. */
   readonly documents: string | null;
   /** A calendar folder for this run only, not remembered. */
   readonly folder: string | null;
@@ -12,8 +12,8 @@ export interface DataPaths {
 
 /**
  * For checks, which must never touch the owner's files: DAYBIRD_USER_DATA moves the app's own files (window place,
- * settings, the folder choice), DAYBIRD_DOCUMENTS the Documents folder it offers, and DAYBIRD_FOLDER opens a
- * calendar folder for one run.
+ * settings, the folder choice), DAYBIRD_DOCUMENTS the folder it offers Daybird in (never iCloud Drive), and
+ * DAYBIRD_FOLDER opens a calendar folder for one run.
  */
 export function dataPaths(env: NodeJS.ProcessEnv): DataPaths {
   const at = (v: string | undefined) => (v ? path.resolve(v) : null);
@@ -22,6 +22,30 @@ export function dataPaths(env: NodeJS.ProcessEnv): DataPaths {
     documents: at(env.DAYBIRD_DOCUMENTS),
     folder: at(env.DAYBIRD_FOLDER),
   };
+}
+
+/** Where the first start offers to make the Daybird folder, and the name the dialog gives it (PRD §3.7). */
+export interface DefaultParent {
+  readonly path: string;
+  readonly label: 'iCloud Drive' | 'Documents';
+}
+
+/**
+ * The folder the first start offers Daybird in: the root of iCloud Drive on a Mac that has it turned on (Finder's
+ * iCloud Drive/Daybird), else Documents. `checked`: a check or headless run, or DAYBIRD_DOCUMENTS is set, so
+ * `documents` (already the override) is used and the real iCloud Drive is never touched.
+ */
+export function defaultParent(o: {
+  readonly platform: NodeJS.Platform;
+  readonly home: string;
+  readonly documents: string;
+  readonly checked: boolean;
+  readonly exists: (folder: string) => boolean;
+}): DefaultParent {
+  const icloud = path.join(o.home, 'Library', 'Mobile Documents', 'com~apple~CloudDocs');
+  if (!o.checked && o.platform === 'darwin' && o.exists(icloud))
+    return { path: icloud, label: 'iCloud Drive' };
+  return { path: o.documents, label: 'Documents' };
 }
 
 /** Only our own page may use the bridge or be navigated to. */

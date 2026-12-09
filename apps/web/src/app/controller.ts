@@ -143,6 +143,8 @@ export interface FolderChooser {
 export interface FolderPrompt {
   /** The path of the folder that went missing; null on first start. */
   readonly missing: string | null;
+  /** Where **Use …/Daybird** makes the folder: iCloud Drive on a Mac with it on, else Documents. */
+  readonly place: 'iCloud Drive' | 'Documents';
 }
 
 export class AppController {
@@ -450,7 +452,7 @@ export class AppController {
     this.folders?.choose().catch((e: unknown) => this.#couldNotOpen(e));
   }
 
-  /** The first-start offer's default: Documents/Daybird. */
+  /** The first-start offer's default: iCloud Drive/Daybird, or Documents/Daybird without iCloud Drive. */
   useDefaultFolder(): void {
     this.folders?.useDefault().catch((e: unknown) => this.#couldNotOpen(e));
   }

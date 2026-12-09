@@ -66,7 +66,7 @@ export class Folders {
     return null;
   }
 
-  /** Opens `folder`, making it if needed (the first-start offer of ~/Documents/Daybird), and remembers it. */
+  /** Opens `folder`, making it if needed (the first-start offer of iCloud Drive/Daybird or Documents/Daybird), and remembers it. */
   async open(folder: string): Promise<FolderInfo> {
     const abs = path.resolve(folder);
     await mkdir(abs, { recursive: true });

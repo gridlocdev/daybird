@@ -128,7 +128,7 @@ export function FolderPromptDialog({
             Choose Folder…
           </button>
           <button type="submit" class="db-button db-button-primary" data-autofocus>
-            Use Documents/Daybird
+            Use {prompt.place}/Daybird
           </button>
         </>
       }
@@ -141,7 +141,7 @@ export function FolderPromptDialog({
       ) : (
         <p>
           Each calendar is one .ics file in a folder you choose, so other apps and backups can read it.
-          Daybird makes the Daybird folder in Documents if you use it.
+          Daybird makes the Daybird folder in {prompt.place} if you use it.
         </p>
       )}
     </Dialog>

@@ -17,7 +17,7 @@ Get the file for your system from the [latest release](../../releases/latest):
 
 ## First run
 
-Daybird asks where to keep your calendars. **Use Documents/Daybird** makes `~/Documents/Daybird` with a first calendar in it; you can also pick any folder, such as one synced with another machine. **Open Calendar Folder…** (**Ctrl+O**, **⌘O**) switches folders later.
+Daybird asks where to keep your calendars. **Use iCloud Drive/Daybird** makes a Daybird folder at the root of iCloud Drive with a first calendar in it (on Windows, Linux or a Mac with iCloud Drive off, **Use Documents/Daybird** makes `~/Documents/Daybird`); you can also pick any folder, such as one synced with another machine. **Open Calendar Folder…** (**Ctrl+O**, **⌘O**) switches folders later.
 
 Press **Ctrl+/** (**⌘/**) to see every shortcut, or **Ctrl+K** (**⌘K**) to find a command by name. [Working from the keyboard](guides/working-from-the-keyboard.md) walks through a day's use.
 

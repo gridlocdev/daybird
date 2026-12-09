@@ -10,7 +10,7 @@ Daybird is a calendar you can run almost entirely from the keyboard, on Linux, m
 
 ## Getting started
 
-Download the AppImage (Linux), `.dmg` (macOS) or installer (Windows) from the [latest release](../../releases/latest). On first start Daybird asks where to keep your calendars, `~/Documents/Daybird` by default.
+Download the AppImage (Linux), `.dmg` (macOS) or installer (Windows) from the [latest release](../../releases/latest). On first start Daybird asks where to keep your calendars, iCloud Drive/Daybird by default on a Mac with iCloud Drive on, `~/Documents/Daybird` elsewhere.
 
 See [Getting started](docs/getting-started.md) for running it from source, on a NAS with Docker, and the command line.
 

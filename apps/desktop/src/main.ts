@@ -15,13 +15,14 @@ import {
   screen,
   shell,
 } from 'electron';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Channels, type NativeMenuItem, type NativeNotification } from './bridge.ts';
 import { Folders } from './folders.ts';
 import { icsArguments, OpenedFiles } from './openedFiles.ts';
 import { editMenuTemplate, toTemplate, withStandardMenus } from './menu.ts';
-import { appFile, dataPaths, isAppUrl } from './paths.ts';
+import { appFile, dataPaths, defaultParent, isAppUrl } from './paths.ts';
 import { loadSavedWindow, placeWindow, saveWindow, type SavedWindow } from './windowState.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -50,6 +51,14 @@ if (headless) {
 const paths = dataPaths(process.env);
 if (paths.userData) app.setPath('userData', paths.userData);
 if (paths.documents) app.setPath('documents', paths.documents);
+/** Where the first start offers the Daybird folder: iCloud Drive's root on a Mac with it on, else Documents. */
+const offered = defaultParent({
+  platform: process.platform,
+  home: app.getPath('home'),
+  documents: app.getPath('documents'),
+  checked: headless || !!paths.documents || !!paths.userData || !!paths.folder,
+  exists: existsSync,
+});
 const windowFile = path.join(app.getPath('userData'), 'window-state.json');
 /** DAYBIRD_FOLDER opens that folder for this run without remembering it (automated checks). */
 const folders = new Folders(
@@ -112,6 +121,7 @@ function createWindow(): BrowserWindow {
       additionalArguments: [
         `--daybird-version=${app.getVersion()}`,
         `--daybird-chrome=${unified ? 'unified' : 'native'}`,
+        `--daybird-default-place=${offered.label}`,
       ],
     },
   });
@@ -250,7 +260,7 @@ function registerIpc(): void {
   ipcMain.on(Channels.notify, (e, n: NativeNotification) => notify(e, n));
   ipcMain.handle(Channels.takeOpenedFiles, (e) => (trusted(e) ? opened.take() : []));
   ipcMain.handle(Channels.folderUseDefault, (e) =>
-    trusted(e) ? folders.open(path.join(app.getPath('documents'), 'Daybird')) : null,
+    trusted(e) ? folders.open(path.join(offered.path, 'Daybird')) : null,
   );
 }
 

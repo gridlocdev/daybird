@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- On a Mac with iCloud Drive on, the desktop app's first start offers **Use iCloud Drive/Daybird**, a Daybird folder at the root of iCloud Drive, instead of Documents/Daybird. Windows, Linux and Macs without iCloud Drive still get Documents/Daybird. A folder you already chose stays where it is.
 - **⌘↩** (**Ctrl+Enter** on Windows and Linux) presses the main button of the event popover and every dialog from any field in it, Notes included, where **Return** still adds a line. It checks the fields as a click does, never presses a destructive button such as **Delete** or **Empty Trash**, and the button's tooltip names the key.
 - Every field, menu and checkbox has one finished look in light and dark. Menus such as **Repeat** and **Calendar** leave room for their arrow, checkboxes are the app's own box, filled with your accent colour and a tick when on, radio buttons take your accent colour, the event title shows one focus ring, **Notes** grows with what you type instead of showing a resize grip, the date and time fields fit without cutting off the year or AM/PM, and scrollbars inside panels match the theme.
 - In search results and Agenda, **↑** and **↓** move through the list instead of moving the selected event, and deleting an event selects the next one.
