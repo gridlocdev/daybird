@@ -34,6 +34,12 @@ test.describe('Command menu and shortcuts', () => {
     await expect(page.getByRole('main', { name: 'Week view' })).toBeVisible();
   });
 
+  test('Backspace with nothing to delete stays in the app', async ({ page }) => {
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('d');
+    await expect(page.getByRole('main', { name: 'Day view' })).toBeVisible();
+  });
+
   test('the Keyboard Shortcuts window lists the shortcuts', async ({ page }) => {
     await page.keyboard.press('ControlOrMeta+Slash');
     const dialog = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });

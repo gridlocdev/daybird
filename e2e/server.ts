@@ -20,6 +20,13 @@ export const DATA = `${ROOT}.e2e-data`;
  */
 export const PORT = 8795;
 export const BASE_URL = `http://127.0.0.1:${PORT}`;
+/**
+ * The calendar folder of the server the WebKit scenarios use. Playwright's WebKit has no private file storage, where
+ * the other scenarios keep their calendars, so this server keeps them: each test starts with the folder empty.
+ */
+export const KEPT = `${ROOT}.e2e-kept`;
+export const KEPT_PORT = 8851;
+export const KEPT_URL = `http://127.0.0.1:${KEPT_PORT}`;
 /** The page's clock in every scenario and in the driver, so "today" and the fixtures' events never move. */
 export const NOW = new Date('2026-11-17T14:00:00Z');
 /** Every fixture file's modified time, so a view that shows file dates looks the same in every screenshot. */
@@ -43,6 +50,12 @@ export function seedData(fixture: string): void {
   for (const file of readdirSync(DATA, { recursive: true, encoding: 'utf8' })) {
     utimesSync(`${DATA}/${file}`, FIXTURE_TIME, FIXTURE_TIME);
   }
+}
+
+/** Empties .e2e-kept, the folder the WebKit scenarios keep their calendars in. */
+export function emptyKept(): void {
+  rmSync(KEPT, { recursive: true, force: true });
+  mkdirSync(KEPT, { recursive: true });
 }
 
 /** A text file under .e2e-data as the server has it now, to check the disk and not just the screen. */

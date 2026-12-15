@@ -2,21 +2,18 @@
 // these scenarios take it away and pick the folder through <input webkitdirectory>, which Chromium also has: the
 // folder opens read-only, and every command that would write is off and says why.
 import { fileURLToPath } from 'node:url';
-import { commandMenu, expect, openApp, runCommand, test, watchErrors } from './fixtures.ts';
+import { commandMenu, expect, openApp, privateNames, runCommand, test, watchErrors } from './fixtures.ts';
+import { BASE_URL } from './server.ts';
 import type { Page } from '@playwright/test';
 
 const FIXTURE = fileURLToPath(new URL('fixtures/basic', import.meta.url));
 const REASON = /basic is open read-only: this browser can’t save to a folder opened this way/;
 
-/** The `.ics` files in the browser's private folder, which a read-only folder must leave alone. */
-const privateFiles = (page: Page) =>
-  page.evaluate(async () => {
-    const root = await navigator.storage.getDirectory();
-    const folder = await root.getDirectoryHandle('calendars', { create: true });
-    const names: string[] = [];
-    for await (const [name] of folder.entries()) if (name.endsWith('.ics')) names.push(name);
-    return names.sort();
-  });
+/** The app's own calendars, which a read-only folder must leave alone. Playwright's WebKit keeps them nowhere. */
+const ownFiles = (page: Page) =>
+  page.context().browser()?.browserType().name() === 'webkit' ? [] : ['Calendar.ics'];
+const privateFiles = async (page: Page) =>
+  (await privateNames(page, '')).filter((name) => name.endsWith('.ics'));
 
 /** Opens the fixture folder the way Firefox and Safari do. */
 async function openReadOnly(page: Page): Promise<void> {
@@ -27,12 +24,15 @@ async function openReadOnly(page: Page): Promise<void> {
 }
 
 test.describe('Opening a folder in the browser', () => {
+  // A server that keeps the calendars offers no other folder.
+  test.use({ baseURL: BASE_URL });
+
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'showDirectoryPicker', { value: undefined });
     });
     await openApp(page);
-    await expect.poll(() => privateFiles(page)).toEqual(['Calendar.ics']);
+    await expect.poll(() => privateFiles(page)).toEqual(ownFiles(page));
   });
 
   test('a folder picked without showDirectoryPicker opens read-only with its calendars', async ({ page }) => {
@@ -80,13 +80,17 @@ test.describe('Opening a folder in the browser', () => {
     // Views, search and export don't write, so they stay.
     await runCommand(page, 'Month');
     await expect(page.locator('h1.db-range-title')).toContainText('November');
-    expect(await privateFiles(page)).toEqual(['Calendar.ics']);
+    expect(await privateFiles(page)).toEqual(ownFiles(page));
   });
 
-  test('a reload goes back to the calendars kept in the browser', async ({ page }) => {
-    await openReadOnly(page);
-    await page.reload();
-    await expect(page.getByText('Stored in this browser')).toBeVisible();
-    await expect(page.getByText('Planning meeting')).toHaveCount(0);
-  });
+  test(
+    'a reload goes back to the calendars kept in the browser',
+    { tag: '@browser-storage' },
+    async ({ page }) => {
+      await openReadOnly(page);
+      await page.reload();
+      await expect(page.getByText('Stored in this browser')).toBeVisible();
+      await expect(page.getByText('Planning meeting')).toHaveCount(0);
+    },
+  );
 });

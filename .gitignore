@@ -10,6 +10,7 @@ coverage/
 .types-test/
 /build/
 .e2e-data/
+.e2e-kept/
 .e2e-results/
 .e2e-report/
 .e2e-soak/

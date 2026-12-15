@@ -13,7 +13,7 @@ const privateFiles = (page: Page) =>
     return names.sort();
   });
 
-test.describe('Saving', () => {
+test.describe('Saving', { tag: '@browser-storage' }, () => {
   test.beforeEach(async ({ seed, page }) => {
     seed('basic');
     await openApp(page);

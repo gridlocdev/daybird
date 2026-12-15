@@ -1,7 +1,7 @@
 // Browser scenarios: the built web client served by the NAS server, on fixture data in .e2e-data.
 // Run with `just e2e` (builds the client first). Never point it at real data.
 import { defineConfig, devices } from '@playwright/test';
-import { BASE_URL, ROOT, SERVER_COMMAND, SERVER_ENV } from './server.ts';
+import { BASE_URL, KEPT, KEPT_PORT, KEPT_URL, ROOT, SERVER_COMMAND, SERVER_ENV } from './server.ts';
 
 export default defineConfig({
   testDir: '.',
@@ -28,13 +28,32 @@ export default defineConfig({
   },
   projects: [
     { name: 'web', testIgnore: /desktop\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    // The desktop app's engine on macOS (WKWebView) and Linux (WebKitGTK).
+    // Playwright's WebKit has no private file storage, where the browser keeps calendars, so here a server keeps them
+    // in .e2e-kept. The scenarios about that storage itself don't run. The baseline screenshots are Chromium's.
+    {
+      name: 'webkit',
+      testIgnore: /desktop\.spec\.ts/,
+      grepInvert: /@browser-storage/,
+      ignoreSnapshots: true,
+      use: { ...devices['Desktop Safari'], baseURL: KEPT_URL },
+    },
     { name: 'desktop', testMatch: /desktop\.spec\.ts/ },
   ],
-  webServer: {
-    command: `node ${SERVER_COMMAND.join(' ')}`,
-    cwd: ROOT,
-    url: BASE_URL,
-    reuseExistingServer: false,
-    env: SERVER_ENV,
-  },
+  webServer: [
+    {
+      command: `node ${SERVER_COMMAND.join(' ')}`,
+      cwd: ROOT,
+      url: BASE_URL,
+      reuseExistingServer: false,
+      env: SERVER_ENV,
+    },
+    {
+      command: `node ${SERVER_COMMAND.join(' ')} --dir "${KEPT}" --port ${KEPT_PORT}`,
+      cwd: ROOT,
+      url: KEPT_URL,
+      reuseExistingServer: false,
+      env: SERVER_ENV,
+    },
+  ],
 });

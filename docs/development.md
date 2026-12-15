@@ -40,6 +40,7 @@ just fmt-check    # check formatting without changing anything
 just check-arch   # the architecture rules only
 just fuzz         # the random-operation tests on 500 seeds (FUZZ_SEED=<n> replays one)
 just e2e          # browser scenarios in headless Chromium (pass a file or -g "name")
+just e2e-webkit   # the same scenarios in WebKit, the engine of Safari
 just e2e-update   # accept new screenshots, after looking at the diff in .e2e-results
 just e2e-desktop  # the built desktop app starts headless on a throwaway folder
 just soak         # the random tests long, on new seeds from the clock
@@ -48,7 +49,7 @@ just drive aria   # a quick headless look: cmd:"Month" key:KeyT shot:after aria
 
 Tests live in each package's `test/` folder and run in Node with Vitest. `apps/web/test/controls.test.ts` fails when [Controls](controls.md) and the command catalog disagree, so update that page with any shortcut you add or change.
 
-Browser scenarios live in `e2e/`, one `test.describe` per `##` heading of [Features](features.md); `test/features.test.ts` fails when a feature has no scenarios. They run against the built client and the NAS server on a copy of `e2e/fixtures/basic`, with the page clock fixed at 17 November 2026, 14:00 UTC, in the UTC time zone and the en-US locale. `random-ui.spec.ts` runs a few seeds of random commands, typing and keys; a failure prints `FUZZ_SEED=<n> just e2e -g random` to replay it. Screenshots are compared on macOS only.
+Browser scenarios live in `e2e/`, one `test.describe` per `##` heading of [Features](features.md); `test/features.test.ts` fails when a feature has no scenarios. They run against the built client and the NAS server on a copy of `e2e/fixtures/basic`, with the page clock fixed at 17 November 2026, 14:00 UTC, in the UTC time zone and the en-US locale. In WebKit, which has no private file storage under Playwright, a second server keeps each scenario's calendars in `.e2e-kept`, and the scenarios about that storage (tagged `@browser-storage`) don't run. `random-ui.spec.ts` runs a few seeds of random commands, typing and keys; a failure prints `FUZZ_SEED=<n> just e2e -g random` to replay it. Screenshots are compared on macOS only.
 
 Check UI changes without a visible window: `just drive`, the scenarios, or the desktop app started with `just run-desktop-headless`. Never point a check at your real calendars: use `DAYBIRD_USER_DATA` for the desktop app.
 

@@ -2,8 +2,9 @@
 // so each test starts from known files and nothing one test writes leaks into the next.
 // Every page runs on a clock that starts at NOW and keeps going, so the fixtures' dates mean the same on every run;
 // `page.clock.runFor(ms)` moves it on, which checks a timer (an autosave, a periodic refresh) without waiting for it.
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, test as base, type Page } from '@playwright/test';
-import { NOW, seedData } from './server.ts';
+import { emptyKept, KEPT, NOW, seedData } from './server.ts';
 
 export { expect };
 export {
@@ -18,8 +19,15 @@ export {
 } from './server.ts';
 
 export const test = base.extend<{ seed: (fixture: string) => void }>({
-  page: async ({ page }, use) => {
+  page: async ({ page, browserName }, use) => {
     await page.clock.install({ time: NOW });
+    if (browserName === 'webkit') {
+      emptyKept();
+      // WebKit's clipboard is the owner's, even in a headless run.
+      await page.addInitScript(() => {
+        if ('clipboard' in navigator) navigator.clipboard.writeText = () => Promise.resolve();
+      });
+    }
     await use(page);
   },
   // eslint-disable-next-line no-empty-pattern -- Playwright reads fixture names from this pattern.
@@ -47,7 +55,10 @@ export async function waitForApp(page: Page): Promise<void> {
  * Failed requests the app expects and handles, by status, method and URL: a file it reads before it exists, a
  * create-only write of a file that is already there. Everything else that fails is an error.
  */
-const EXPECTED: readonly { status: number; method: string; url: RegExp }[] = [];
+const EXPECTED: readonly { status: number; method: string; url: RegExp }[] = [
+  // A folder on a server has neither until something is deleted or a default calendar is chosen.
+  { status: 404, method: 'GET', url: /\/api\/file\?path=\.daybird%2F(trash\.ics|settings\.json)$/ },
+];
 
 /**
  * Collect what went wrong on the page: uncaught errors, console errors and failed requests. The browser's own
@@ -95,20 +106,26 @@ export async function runCommand(page: Page, name: string): Promise<void> {
   await expect(menu).toBeHidden();
 }
 
+/** True where the calendars are in the folder of a server (.e2e-kept) and not in the browser's private one. */
+const keptByServer = (page: Page) => page.context().browser()?.browserType().name() === 'webkit';
+
 /**
- * Put calendar files in the browser's private folder, where the browser build keeps them, then reload so the app
- * reads them. `files` maps a file name to its text.
+ * Put calendar files where the build under test keeps them (the browser's private folder, or the server's in WebKit),
+ * then reload so the app reads them. `files` maps a file name to its text.
  */
 export async function putPrivateFiles(page: Page, files: Record<string, string>): Promise<void> {
-  await page.evaluate(async (files) => {
-    const root = await navigator.storage.getDirectory();
-    const folder = await root.getDirectoryHandle('calendars', { create: true });
-    for (const [name, text] of Object.entries(files)) {
-      const w = await (await folder.getFileHandle(name, { create: true })).createWritable();
-      await w.write(text);
-      await w.close();
-    }
-  }, files);
+  if (keptByServer(page))
+    for (const [name, text] of Object.entries(files)) writeFileSync(`${KEPT}/${name}`, text);
+  else
+    await page.evaluate(async (files) => {
+      const root = await navigator.storage.getDirectory();
+      const folder = await root.getDirectoryHandle('calendars', { create: true });
+      for (const [name, text] of Object.entries(files)) {
+        const w = await (await folder.getFileHandle(name, { create: true })).createWritable();
+        await w.write(text);
+        await w.close();
+      }
+    }, files);
   await page.reload();
   await waitForApp(page);
 }
@@ -128,9 +145,11 @@ export function icsWith(name: string, colour: string, events: readonly string[])
   return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//Example//EN\r\nX-WR-CALNAME:${name}\r\nX-APPLE-CALENDAR-COLOR:${colour}\r\n${body}END:VCALENDAR\r\n`;
 }
 
-/** A file in the browser's private folder, or null. */
-export const privateText = (page: Page, path: string) =>
-  page.evaluate(async (path) => {
+/** A file among those calendars, or null. */
+export async function privateText(page: Page, path: string): Promise<string | null> {
+  if (keptByServer(page))
+    return existsSync(`${KEPT}/${path}`) ? readFileSync(`${KEPT}/${path}`, 'utf8') : null;
+  return page.evaluate(async (path) => {
     let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('calendars');
     const parts = path.split('/');
     try {
@@ -140,3 +159,28 @@ export const privateText = (page: Page, path: string) =>
       return null;
     }
   }, path);
+}
+
+/** The names of the files in a folder there (`''` for the top), or none when there is no such folder. */
+export async function privateNames(page: Page, folder: string): Promise<string[]> {
+  if (keptByServer(page))
+    return existsSync(`${KEPT}/${folder}`)
+      ? readdirSync(`${KEPT}/${folder}`, { withFileTypes: true })
+          .filter((e) => e.isFile())
+          .map((e) => e.name)
+          .sort()
+      : [];
+  return page.evaluate(async (folder) => {
+    let dir = await (
+      await navigator.storage.getDirectory()
+    ).getDirectoryHandle('calendars', { create: true });
+    const names: string[] = [];
+    try {
+      for (const p of folder.split('/').filter(Boolean)) dir = await dir.getDirectoryHandle(p);
+    } catch {
+      return names;
+    }
+    for await (const [name, entry] of dir.entries()) if (entry.kind === 'file') names.push(name);
+    return names.sort();
+  }, folder);
+}

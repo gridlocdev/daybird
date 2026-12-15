@@ -198,6 +198,12 @@ fuzz runs="500":
 e2e *args: build-web
     pnpm exec playwright test -c e2e/playwright.config.ts --project=web "$@"
 
+# The same scenarios on WebKit, the engine of Safari and of the desktop app on macOS and Linux.
+[group('quality')]
+[positional-arguments]
+e2e-webkit *args: build-web
+    pnpm exec playwright test -c e2e/playwright.config.ts --project=webkit "$@"
+
 # Accept the current screenshots as the new baseline (macOS; look at the diff in .e2e-results first).
 [group('quality')]
 [positional-arguments]
@@ -241,7 +247,7 @@ setup:
 # Remove build output.
 [group('housekeeping')]
 clean:
-    rm -rf apps/web/dist apps/desktop/out "{{ release }}" apps/desktop/node_modules/.cache/daybird-dev .e2e-data .headless-data .e2e-results .e2e-report .e2e-soak .types-e2e .types-test
+    rm -rf apps/web/dist apps/desktop/out "{{ release }}" apps/desktop/node_modules/.cache/daybird-dev .e2e-data .e2e-kept .headless-data .e2e-results .e2e-report .e2e-soak .types-e2e .types-test
     find . -name '*.tsbuildinfo' -not -path '*/node_modules/*' -delete
 
 # Remove build output and every node_modules (run `just setup` after).

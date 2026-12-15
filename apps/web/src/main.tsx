@@ -16,6 +16,7 @@ import {
   localFiredReminders,
   localSettings,
   localSnapshots,
+  makeControlsTabStops,
   memorySnapshots,
   nasInfo,
   persistStorage,
@@ -230,6 +231,7 @@ function nativeNotifier(bridge: DaybirdNative): (message: ReminderMessage, show:
 }
 
 function start(): void {
+  makeControlsTabStops();
   let app: AppController | null = null;
   const folders = native ? desktopFolders(native, () => app!) : null;
   app = new AppController({

@@ -1,23 +1,21 @@
 // The sidebar's calendars (PRD §5.2): show and hide, add, rename, colour, default and delete. Made-up calendars.
-import { expect, icsWith, openApp, privateText, putPrivateFiles, runCommand, test } from './fixtures.ts';
+import {
+  expect,
+  icsWith,
+  openApp,
+  privateNames,
+  privateText,
+  putPrivateFiles,
+  runCommand,
+  test,
+} from './fixtures.ts';
 import type { Page } from '@playwright/test';
 
 const list = (page: Page) => page.getByRole('list', { name: 'Calendars' });
 const row = (page: Page, name: string) => list(page).getByRole('listitem').filter({ hasText: name });
 const week = (page: Page) => page.getByRole('main', { name: 'Week view' });
 
-const trashNames = (page: Page) =>
-  page.evaluate(async () => {
-    const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('calendars');
-    try {
-      const trash = await (await root.getDirectoryHandle('.daybird')).getDirectoryHandle('trash');
-      const names: string[] = [];
-      for await (const [name] of trash.entries()) names.push(name);
-      return names;
-    } catch {
-      return [];
-    }
-  });
+const trashNames = (page: Page) => privateNames(page, '.daybird/trash');
 
 async function menuOf(page: Page, name: string) {
   await row(page, name).hover();

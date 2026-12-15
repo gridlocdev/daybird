@@ -17,6 +17,7 @@ export default tseslint.config(
       '**/.types-test/**',
       '.types-e2e/**',
       '.e2e-data/**',
+      '.e2e-kept/**',
       '.e2e-results/**',
       '.e2e-report/**',
       '.e2e-soak/**',
@@ -56,7 +57,7 @@ export default tseslint.config(
   {
     // Build scripts run in Node.
     files: ['**/scripts/**/*.mjs', 'apps/cli/bin/*.mjs'],
-    languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
+    languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly' } },
   },
   {
     // The engine must stay portable: browser, worker, Node, Electron renderer. Its tests run in Node.
