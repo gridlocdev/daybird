@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isComposingKey, isMac, isSubmitKey, isUndoKey } from '../commands/shortcut.ts';
 import { trapTab } from './focusTrap.ts';
 
@@ -38,7 +38,8 @@ export function Dialog(props: {
     watch.observe(b);
     return () => watch.disconnect();
   }, []);
-  useEffect(() => {
+  // Before the dialog is painted, so a key pressed the moment it shows goes to it.
+  useLayoutEffect(() => {
     const root = ref.current;
     // A disabled field can't take focus (a read-only event's popover), and focus left outside misses Escape.
     const first =

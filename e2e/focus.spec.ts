@@ -102,6 +102,24 @@ test.describe('Keyboard focus', () => {
     await expect(event(page, 'Standup moved')).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('a dialog has the keyboard as soon as it is there, so a quick Escape closes it', async ({ page }) => {
+    await event(page, 'Standup').click();
+    // Looks the moment the dialog is added, before it is painted.
+    const inside = page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          new MutationObserver((_, watch) => {
+            const dialog = document.querySelector('[role="dialog"]');
+            if (!dialog) return;
+            watch.disconnect();
+            resolve(dialog.contains(document.activeElement));
+          }).observe(document.body, { childList: true, subtree: true });
+        }),
+    );
+    await page.keyboard.press('Enter');
+    expect(await inside).toBe(true);
+  });
+
   test('the mini month has one tab stop, the shown day, and the arrows move it', async ({ page }) => {
     const days = sidebar(page).getByRole('gridcell');
     const stop = sidebar(page).locator('[role="gridcell"][tabindex="0"]');
