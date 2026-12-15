@@ -328,7 +328,10 @@ fn main() {
     let args: Vec<String> = std::env::args_os().skip(1).filter_map(|a| a.into_string().ok()).collect();
     opened.add(opened_files::ics_arguments(&args, &std::env::current_dir().unwrap_or_default()));
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.on_web_content_process_terminate(window::load_again);
+    builder
         .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
             window::bring_forward(app);
             files_opened(app, opened_files::ics_arguments(args.get(1..).unwrap_or_default(), cwd.as_ref()));
