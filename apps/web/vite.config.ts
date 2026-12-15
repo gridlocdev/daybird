@@ -11,7 +11,7 @@ const csp: Plugin = {
       attrs: {
         'http-equiv': 'Content-Security-Policy',
         content:
-          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'",
+          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'",
       },
       injectTo: 'head-prepend',
     },
@@ -19,7 +19,7 @@ const csp: Plugin = {
 };
 
 // `base: './'` keeps every asset URL relative, so one build works from the NAS server, behind a reverse
-// proxy on a sub-path, and from the desktop app's app:// protocol.
+// proxy on a sub-path, and from the desktop app's tauri:// address.
 export default defineConfig({
   base: './',
   plugins: [preact(), csp],

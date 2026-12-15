@@ -18,6 +18,7 @@ import {
 import { after, type FiredReminders } from '@daybird/ui';
 import type { AppController } from './controller.ts';
 import { HOUR12 } from './eventParts.tsx';
+import type { DaybirdNative } from './native.ts';
 
 /** How old a missed reminder may be and still ring. */
 const CATCH_UP_SECONDS = 3600;
@@ -56,11 +57,18 @@ export function showOccurrence(app: AppController, o: Occurrence): void {
   app.select({ calendarId: o.calendarId, uid: o.uid, key: o.key });
 }
 
-/** Rings reminders from now on. `system` puts up a notification outside the window, when allowed. */
+/** Calls `fn` in `ms` milliseconds, unless the function it returns is called first. */
+export type Wait = (ms: number, fn: () => void) => () => void;
+
+/**
+ * Rings reminders from now on. `system` puts up a notification outside the window, when allowed. `wait` calls back on
+ * time while the window is hidden, as far as the app can.
+ */
 export function startReminders(
   app: AppController,
   fired: FiredReminders,
   system: (message: ReminderMessage, show: () => void) => void,
+  wait: Wait = after,
 ): void {
   const ring = (due: DueReminder) => {
     const message = reminderMessage(app, due);
@@ -88,8 +96,8 @@ export function startReminders(
       }
       since = now;
       const next = remindersDue(occurrences, now, now + AHEAD_SECONDS)[0];
-      const wait = Math.min(LOOK_SECONDS, Math.max(1, (next?.at ?? now + LOOK_SECONDS) - now));
-      cancel = after(wait * 1000, look);
+      const seconds = Math.min(LOOK_SECONDS, Math.max(1, (next?.at ?? now + LOOK_SECONDS) - now));
+      cancel = wait(seconds * 1000, look);
     };
     // Looks again whenever the shown calendars or the display zone change.
     effect(() => {
@@ -109,6 +117,23 @@ export function startReminders(
     begin();
     return new Promise<never>(() => {});
   });
+}
+
+/** Waits in the desktop app, which calls on time; a hidden web view may run its timers most of a minute late. One wait at a time. */
+export function nativeWait(bridge: Pick<DaybirdNative, 'wakeAt' | 'onWake'>): Wait {
+  let waiting: (() => void) | null = null;
+  bridge.onWake(() => {
+    const fn = waiting;
+    waiting = null;
+    fn?.();
+  });
+  return (ms, fn) => {
+    waiting = fn;
+    bridge.wakeAt(Date.now() + ms);
+    return () => {
+      if (waiting === fn) waiting = null;
+    };
+  };
 }
 
 /** Rings in the browser through the Notification API, when the user allowed it. */

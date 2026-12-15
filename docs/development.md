@@ -1,6 +1,6 @@
 # Development
 
-Daybird is a TypeScript pnpm workspace. One Preact build runs in the browser, in the NAS server's client and inside the Electron app; the CLI uses the same engine. [Architecture](architecture.md) explains the layout, and the [product requirements](plans/prd.md) say exactly how everything behaves.
+Daybird is a TypeScript pnpm workspace. One Preact build runs in the browser, in the NAS server's client and inside the desktop app, a small Rust program around the system's web view ([Tauri](https://tauri.app)); the CLI uses the same engine. [Architecture](architecture.md) explains the layout, and the [product requirements](plans/prd.md) say exactly how everything behaves.
 
 ## Getting set up
 
@@ -10,6 +10,8 @@ You need Node 22.18 or later, pnpm (through corepack) and [just](https://github.
 just setup   # corepack enable, then pnpm install
 ```
 
+The desktop app also needs [Rust](https://rustup.rs) 1.94 or newer and [what Tauri needs on your system](https://tauri.app/start/prerequisites/).
+
 ### Running it
 
 | Recipe | What it runs |
@@ -18,7 +20,7 @@ just setup   # corepack enable, then pnpm install
 | `just run-server` | The NAS server only, on http://localhost:8796, restarting when its source changes |
 | `just preview-web` | The built web client served by the NAS server, as it runs on a NAS |
 | `just run-desktop` | The desktop app in dev mode (builds the web client first) |
-| `just run-desktop-headless` | The desktop app with no window or Dock icon, on `./.headless-data`, with DevTools on port 9335 (for automated checks) |
+| `just run-desktop-headless` | The desktop app with no window or Dock icon, on `./.headless-data`, answering requests on stdin (for automated checks) |
 | `just cli <args>` | The `daybird` CLI from source, for example `just cli --version` |
 
 To try the desktop app on throwaway data, set `DAYBIRD_USER_DATA` to another folder:
@@ -30,7 +32,7 @@ DAYBIRD_USER_DATA=/tmp/daybird-try just run-desktop
 ## Checking your work
 
 ```bash
-just check        # everything CI runs: format, lint, typecheck, tests, build
+just check        # everything CI runs: format, lint, typecheck, tests, build, the Rust code
 just test         # the tests once (pass a file or -t "name" to narrow them)
 just test-watch   # the tests in watch mode
 just lint         # ESLint
@@ -40,9 +42,9 @@ just fmt-check    # check formatting without changing anything
 just check-arch   # the architecture rules only
 just fuzz         # the random-operation tests on 500 seeds (FUZZ_SEED=<n> replays one)
 just e2e          # browser scenarios in headless Chromium (pass a file or -g "name")
-just e2e-webkit   # the same scenarios in WebKit, the engine of Safari
+just e2e-webkit   # the same scenarios in WebKit, the engine of Safari and of the desktop app on macOS and Linux
 just e2e-update   # accept new screenshots, after looking at the diff in .e2e-results
-just e2e-desktop  # the built desktop app starts headless on a throwaway folder
+just e2e-desktop  # the built desktop app, headless, on throwaway profiles and calendars
 just soak         # the random tests long, on new seeds from the clock
 just drive aria   # a quick headless look: cmd:"Month" key:KeyT shot:after aria
 ```
@@ -74,12 +76,14 @@ The Docker image builds the client and runs the server on `/data`: `just build-d
 ## Building and packaging the desktop app
 
 ```bash
-just build                # the web client and the desktop main process
-just build-desktop        # the desktop app only, into apps/desktop/out
+just build                # the web client
+just build-desktop        # the desktop app for testing, a debug build that isn't packaged
 just package-desktop      # a .dmg and .zip (macOS), AppImage (Linux) or installer (Windows)
-just package-desktop-dir  # an unpacked app only, faster for local testing
+just package-desktop-dir  # macOS: the .app only, faster for local testing
 just install-desktop      # macOS: package and install into /Applications (offers to quit and reopen a running copy)
 ```
+
+The macOS app gets an ad-hoc signature and isn't notarized. The release build has no developer tools, and the channel the checks use (`checks.rs`) is compiled into debug builds only. macOS and Windows show notifications only for the packaged or installed app, not for `just run-desktop`.
 
 The app icon's source is `assets/icon.svg`. `just icons` renders it into `apps/desktop/build` (`icon.icns`, `icon.ico` and `icon.png`) with Inkscape and macOS's `iconutil`; commit the files it writes, so packaging needs neither.
 

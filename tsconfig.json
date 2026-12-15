@@ -8,7 +8,6 @@
     { "path": "packages/ui/test" },
     { "path": "apps/web" },
     { "path": "apps/server" },
-    { "path": "apps/desktop" },
     { "path": "apps/cli" },
     { "path": "test" },
     { "path": "e2e" }

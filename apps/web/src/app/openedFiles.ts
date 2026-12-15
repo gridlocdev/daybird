@@ -25,7 +25,7 @@ export function importOpenedFiles(app: AppController, source: OpenedFileSource):
     }
   };
   const take = async () => {
-    // Without an open folder there's nowhere to import to: the files wait in the main process.
+    // Without an open folder there's nowhere to import to: the files wait in the app.
     if (!app.session.peek()) return;
     try {
       waiting.push(...(await source.takeOpenedFiles()));

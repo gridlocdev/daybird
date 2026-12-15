@@ -1,6 +1,6 @@
 /**
  * Where the calendar folder lives (PRD §3.1, §3.7). The app only ever talks to a CalendarStore; it never knows
- * whether the folder is in memory, in the browser, on the NAS server or on disk through Electron. Paths are
+ * whether the folder is in memory, in the browser, on the NAS server or on disk through the desktop app. Paths are
  * folder-relative with `/` between parts: `Work.ics`, `.daybird/trash.ics`.
  */
 export type StoreKind = 'memory' | 'browser' | 'nas' | 'native';

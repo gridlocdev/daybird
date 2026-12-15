@@ -19,7 +19,7 @@ const ics = (summary: string) =>
     '',
   ].join('\r\n');
 
-/** A main process with files waiting, as the desktop bridge gives them. */
+/** The desktop app with files waiting, as the desktop bridge gives them. */
 function source(files: OpenedFile[]) {
   let waiting = [...files];
   let opened = () => {};

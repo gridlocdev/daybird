@@ -26,7 +26,10 @@ const temp = mkdtempSync(path.join(tmpdir(), 'daybird-contract-'));
 afterAll(() => rmSync(temp, { recursive: true, force: true }));
 let folders = 0;
 
-/** The desktop app's store: the page's NativeStore over the main process's FolderStore, as the bridge joins them. */
+/**
+ * The desktop app's store: the page's NativeStore over this package's FolderStore. The app's own side is the same in
+ * Rust (apps/desktop/src-tauri/src/calendar_folder.rs, with its tests).
+ */
 function nativeStore(): CalendarStore {
   const disk = new FolderStore(path.join(temp, `folder ${++folders}`));
   const files: NativeFiles = {

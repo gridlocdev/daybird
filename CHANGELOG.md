@@ -14,7 +14,8 @@
 - The event popover's **Delete** is now quiet red text at the left, so it no longer looks as weighty as **Done**.
 - **Press a Shortcut…** in the Keyboard Shortcuts window (**⌘/**) tells you what a key does: press it and the window names the command, or says there is none, without running it. **Esc** or **Stop** ends it, and so do 15 seconds without a key press.
 - Keyboard focus follows what you have chosen. Tab onto an event to select it, and a selected event keeps focus after you move it with the keys, undo, or close its popover. **Return** on a focused event opens it. The mini month and the year take the arrow keys, and so do the choices in Settings and a calendar's colours. The focus ring is your accent colour, and a click no longer leaves the browser's outline behind.
-- The desktop app turns off the Electron switches it never uses, so nothing can start it as plain Node or attach a debugger to it from the command line, and it won't start if its app files have been changed.
+- **A much smaller desktop app that uses less memory.** The Mac app is about 4 MB instead of 259 MB and takes less than half the memory, because it uses the system's web view instead of bringing its own browser. Your calendars, settings and window position carry over. macOS may ask again whether Daybird may show notifications.
+- On a Mac, choosing **Quit** from the Dock, logging out and shutting down wait for Daybird to save, as **⌘Q** does.
 - In Safari, **Tab** reaches every button, checkbox and event, not only text fields, and a clicked button keeps the keyboard. **Backspace** with nothing selected no longer goes back a page and out of Daybird.
 - If you build Daybird yourself: `just install-desktop` offers to quit a running Daybird, installs, and opens it again.
 

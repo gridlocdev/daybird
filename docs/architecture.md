@@ -1,6 +1,6 @@
 # Architecture
 
-Daybird is one TypeScript code base with three hosts and a CLI. The browser, the NAS server's client and the Electron app run the same UI; only where the calendar files come from differs.
+Daybird is one TypeScript code base with three hosts and a CLI. The browser, the NAS server's client and the desktop app run the same UI; only where the calendar files come from differs.
 
 ```
      ┌──────────────── apps/web (Preact + signals, one Vite build) ────────────────┐
@@ -19,7 +19,7 @@ Daybird is one TypeScript code base with three hosts and a CLI. The browser, the
      │  colours (palette, accents, text on a colour)                    │
      └──────────────────────────────────────────────────────────────────┘
      ┌──────────── packages/node-files (Node) ────────────┐
-     │  FolderStore (versions, lock files, inside only)   │◄──── apps/desktop, apps/server, apps/cli
+     │  FolderStore (versions, lock files, inside only)   │◄──── apps/server, apps/cli
      │  writeAtomic · withLockFile                        │
      └────────────────────────────────────────────────────┘
 ```
@@ -28,9 +28,9 @@ Daybird is one TypeScript code base with three hosts and a CLI. The browser, the
 
 - `packages/core` has no DOM and no Node APIs. ESLint rejects `window`, `document`, `localStorage` and `process` there, so the engine runs the same in a browser, the CLI and the tests.
 - `packages/ui` knows the DOM but not where files live.
-- `packages/node-files` is the only code that touches the disk. Its `FolderStore` is one calendar folder: paths are folder-relative and can't leave it, a write is atomic (a temporary file renamed over the target) and, when conditional, checks the version while holding a `.<name>.lock` file, so the desktop app, the NAS server and the CLI can share a folder. `folderResult` turns its errors into plain data for IPC.
+- `packages/node-files` is the only TypeScript that touches the disk; the desktop app does the same in Rust. Its `FolderStore` is one calendar folder: paths are folder-relative and can't leave it, a write is atomic (a temporary file renamed over the target) and, when conditional, checks the version while holding a `.<name>.lock` file, so the desktop app, the NAS server and the CLI can share a folder.
 - On a NAS, the page reaches the folder through `NasStore` in `packages/ui`, which calls the server's file API (`apps/server/src/fileApi.ts`) over HTTP; the server runs each call on its `FolderStore`. Versions travel as ETags, and a conflict comes back as 412 with its reason. `main.tsx` asks `/api/info` on start and uses the browser's storage when no server folder answers.
-- The desktop app's page reaches the folder through `NativeStore` in `packages/ui`, which sends each call over the preload bridge to `apps/desktop/src/folders.ts` in the main process, where `FolderStore` runs it. The page only ever names files in the folder the user chose.
+- The desktop app's page reaches the folder through `NativeStore` in `packages/ui`, which sends each call over the bridge to the app's Rust side (`calendar_folder.rs`). The page only ever names files in the folder the user chose.
 - Other packages import only through `@daybird/<package>`, and tests only through their own package's `src/index.ts`; the architecture test rejects deep imports.
 - `test/architecture.test.ts` also keeps platform APIs in one place each: key listeners in `packages/ui/src/commands/`, timers in `packages/ui/src/schedule.ts`, browser storage in `packages/ui/src/settings.ts`, and effect hooks in the dialog and popup components.
 
@@ -112,6 +112,14 @@ The `daybird` command on `packages/core` and `packages/node-files` only. `cli.ts
 
 ## Desktop (`apps/desktop`)
 
-The Electron main process, a sandboxed preload with context isolation, and the `daybirdNative` bridge. The native menu bar is built from the command catalog and sent over IPC. Reminders come over `daybird:notify` as native notifications (none in headless mode), and a click sends `daybird:notification-click` back. `DAYBIRD_HEADLESS=1` runs it with no window or Dock icon, for automated checks. Packaging flips Electron fuses before signing (`electronFuses` in `apps/desktop/electron-builder.yml`): RunAsNode, `NODE_OPTIONS`, the `--inspect` switches and file:// extra privileges are off, and the app loads only from its asar, checked against the hash in the bundle. `npx @electron/fuses read --app <path>` shows them.
+The desktop app is a small Rust program ([Tauri](https://tauri.app)) that shows the built web client in the system's web view: WebKit on macOS and Linux, WebView2 on Windows. The web client is compiled into it, and the page can't leave it or open another window. The code is in `apps/desktop/src-tauri/src`:
 
-`.ics` files opened from the Finder (`open-file`), a second launch or the first launch's arguments wait in `OpenedFiles` (`openedFiles.ts`). The main process sends `daybird:files-opened`; the page, once a folder is open, calls `daybird:take-opened-files` and offers each file through the Import dialog (`apps/web/src/app/openedFiles.ts`). On macOS closing the window hides it, so the page and its reminders keep running.
+- `bridge.js` runs in the page before its own scripts and exposes `daybirdNative`. The page has no Tauri capabilities, so the commands in `main.rs` behind this bridge are all it can reach. A calendar file crosses as raw bytes after a line of JSON, so nothing is re-encoded. The bridge also makes the toolbar drag the window, where styles mark it with `--app-region`.
+- `calendar_folder.rs` is the open folder: the same paths, versions, lock files and atomic writes as `FolderStore` in `packages/node-files`, so the app, the NAS server and the CLI can share a folder. Change one, and change the other. The folder chosen last is in `folder.json`, which the CLI reads.
+- `window.rs` and `window_state.rs` make the window and keep its place, size and zoom. `menu.rs` builds the menu bar the page sends from the command catalog.
+- `notifications.rs` shows reminders through each system's own notifications (`UNUserNotificationCenter` on macOS), because a click has to reach the page. `wake.rs` calls the page when its next look is due: WebKit runs a hidden page's timers late.
+- `opened_files.rs` keeps `.ics` files opened from the Finder, a second launch or the first launch's arguments until the page, once a folder is open, asks for them and offers each through the Import dialog (`apps/web/src/app/openedFiles.ts`).
+- `quit.rs` asks the page to finish its saves, and keeps a snapshot of what it couldn't, before the app ends, however it's asked to. On macOS closing the window only hides it, so the page and its reminders keep running.
+- `electron_import.rs` takes over the settings that versions 1.1.0 and earlier kept in Chromium's storage, once.
+
+For automated checks, `DAYBIRD_HEADLESS=1` runs it with no window or Dock icon, on a fresh profile in the system's temporary folder unless `DAYBIRD_USER_DATA` names one. It puts nothing on the screen and asks for no permission: dialogs and notifications are recorded (`HeadlessLog` in `main.rs`), and a check can leave the answer to the next dialog. In a debug build such a run also answers requests on stdin (`checks.rs`): scripts for the page, menu clicks, files opened from the Finder, the window's state and pictures of the page. `e2e/desktopApp.ts` drives it, because Playwright can't attach to the system's web view. A hidden window draws no animation frames, so the page gets them from a timer there.

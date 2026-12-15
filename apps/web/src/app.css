@@ -59,13 +59,13 @@
  */
 .db-unified .db-toolbar {
   padding-left: 84px;
-  -webkit-app-region: drag;
+  --app-region: drag;
 }
 .db-unified.db-fullscreen .db-toolbar {
   padding-left: 12px;
 }
 .db-unified :is(button, input, select, textarea, a, [role='menu'], [role='dialog']) {
-  -webkit-app-region: no-drag;
+  --app-region: no-drag;
 }
 
 /* Sidebar (§5.2) */

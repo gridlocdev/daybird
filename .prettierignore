@@ -1,6 +1,8 @@
 dist
-out
 release
+apps/desktop/src-tauri/gen
+apps/desktop/src-tauri/target
+e2e/fixtures/electron-profile
 pnpm-lock.yaml
 packages/ui/src/icons
 .types

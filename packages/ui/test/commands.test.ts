@@ -377,6 +377,16 @@ describe('capturing keys for the finder', () => {
     expect(ran).toEqual(['menu']);
   });
 
+  it('keeps Backspace and plain characters that no command takes from the web view', () => {
+    const { target, c, ran, press } = setup();
+    listenForKeys(target, c, () => false);
+    expect(press('Backspace').defaultPrevented).toBe(true);
+    expect(press('x').defaultPrevented).toBe(true);
+    expect(press('x', true).defaultPrevented).toBe(false);
+    expect(press('Tab').defaultPrevented).toBe(false);
+    expect(ran).toEqual([]);
+  });
+
   it('stops by itself when no key is pressed for a while, and each key press restarts the wait', () => {
     vi.useFakeTimers();
     try {

@@ -130,7 +130,7 @@ export class FolderStore {
   }
 }
 
-/** A call's answer as plain data, so it crosses IPC or HTTP whole: Electron keeps only an error's message. */
+/** A call's answer as plain data, so an error keeps its code, as the desktop app's answers do. */
 export type FolderResult<T> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly code: FolderErrorCode | 'failed'; readonly message: string };

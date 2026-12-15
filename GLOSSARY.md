@@ -62,7 +62,7 @@ Daybird is a keyboard-first calendar whose data is a folder of iCalendar files, 
 
 **Command menu**: The searchable list of every **Command** (⌘K or Ctrl+K), titled **Command Menu…** in the app. _Avoid_: command palette, launcher, quick open
 
-**Shortcut**: The key or keys bound to a **Command**: a modified key (⌘Z), a single key (N) or a sequence. _Avoid_: hotkey, keybinding, accelerator (except for Electron's menu API)
+**Shortcut**: The key or keys bound to a **Command**: a modified key (⌘Z), a single key (N) or a sequence. _Avoid_: hotkey, keybinding, accelerator (except for the desktop menu API)
 
 **Keyboard Shortcuts window**: The dialog (⌘/) that lists every **Shortcut** and has **Press a Shortcut…** to look up a key. _Avoid_: cheat sheet, help window
 

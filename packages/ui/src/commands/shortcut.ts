@@ -1,6 +1,6 @@
 /**
  * A platform-agnostic shortcut: `mod` is ⌘ on macOS and Ctrl elsewhere. Written as strings like
- * `mod+shift+k`, `alt+enter`, `f2`. The same value drives key matching, labels, and Electron
+ * `mod+shift+k`, `alt+enter`, `f2`. The same value drives key matching, labels, and menu
  * accelerators, so they never disagree.
  */
 export interface Shortcut {
@@ -195,7 +195,7 @@ export function formatShortcut(s: Shortcut, mac = isMac): string {
   return [s.mod && 'Ctrl', s.alt && 'Alt', s.shift && 'Shift', key].filter(Boolean).join('+');
 }
 
-/** Electron accelerator string (CmdOrCtrl+Shift+K). */
+/** The accelerator for the desktop menu bar (CmdOrCtrl+Shift+K). */
 export function toAccelerator(s: Shortcut): string {
   const names: Record<string, string> = {
     enter: 'Return',

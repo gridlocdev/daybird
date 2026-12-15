@@ -27,11 +27,11 @@ run-server:
 run-desktop: build-web
     pnpm --filter @daybird/desktop start
 
-# Desktop app with no window or Dock icon, on throwaway data in ./.headless-data, with DevTools on port 9335.
+# Desktop app with no window or Dock icon, on throwaway data in ./.headless-data. It answers requests on stdin (docs/development.md).
 [group('run')]
 run-desktop-headless dir=(justfile_directory() / ".headless-data"): build-desktop
     mkdir -p "{{ dir }}"
-    cd apps/desktop && DAYBIRD_HEADLESS=1 DAYBIRD_USER_DATA="{{ dir }}" pnpm exec electron . --remote-debugging-port=9335
+    DAYBIRD_HEADLESS=1 DAYBIRD_USER_DATA="{{ dir }}" DAYBIRD_DOCUMENTS="{{ dir }}/Documents" apps/desktop/src-tauri/target/debug/daybird
 
 # The built web client served by the NAS server, as it runs on a NAS (http://localhost:8796).
 [group('run')]
@@ -58,10 +58,10 @@ build:
 build-web:
     pnpm --filter @daybird/web build
 
-# Build the desktop app's main process and copy the web client into apps/desktop/out.
+# Build the desktop app for testing, with the web client inside (a debug build, not packaged).
 [group('build')]
 build-desktop: build-web
-    pnpm --filter @daybird/desktop build
+    pnpm --filter @daybird/desktop build:debug
 
 # Render the app icon (assets/icon.svg) into apps/desktop/build; commit what it writes. Needs Inkscape and macOS.
 [group('build')]
@@ -73,7 +73,7 @@ icons:
 package-desktop: build-web
     pnpm --filter @daybird/desktop package
 
-# Package an unpacked app only (faster; for local testing).
+# Package the .app only (macOS, faster; for local testing).
 [group('build')]
 package-desktop-dir: build-web
     pnpm --filter @daybird/desktop package --dir
@@ -139,7 +139,7 @@ run-docker tag="daybird:latest":
 
 # ── Quality ───────────────────────────────────────────────────────────────
 
-# Everything CI checks: format, lint, typecheck, tests, build.
+# Everything CI checks: format, lint, typecheck, tests, build, and the desktop app's Rust code.
 [group('quality')]
 check:
     pnpm check
@@ -168,6 +168,7 @@ typecheck:
 [group('quality')]
 fmt:
     pnpm format
+    cd apps/desktop/src-tauri && cargo fmt
 
 # Check formatting without changing anything.
 [group('quality')]
@@ -231,7 +232,7 @@ soak runs="1000": build-web
     FUZZ_RUNS=25 FUZZ_SEED_BASE=$base pnpm exec playwright test -c e2e/playwright.config.ts --project=web -g random --output=".e2e-soak/$base" || status=1
     exit $status
 
-# Desktop smoke test: the built Electron app, headless, with a throwaway profile.
+# Desktop checks: the built app, headless, with throwaway profiles.
 [group('quality')]
 e2e-desktop: build-desktop
     pnpm exec playwright test -c e2e/playwright.config.ts --project=desktop
@@ -247,7 +248,7 @@ setup:
 # Remove build output.
 [group('housekeeping')]
 clean:
-    rm -rf apps/web/dist apps/desktop/out "{{ release }}" apps/desktop/node_modules/.cache/daybird-dev .e2e-data .e2e-kept .headless-data .e2e-results .e2e-report .e2e-soak .types-e2e .types-test
+    rm -rf apps/web/dist apps/desktop/src-tauri/target "{{ release }}" .e2e-data .e2e-kept .headless-data .e2e-results .e2e-report .e2e-soak .types-e2e .types-test
     find . -name '*.tsbuildinfo' -not -path '*/node_modules/*' -delete
 
 # Remove build output and every node_modules (run `just setup` after).

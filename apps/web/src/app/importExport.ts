@@ -11,14 +11,14 @@ import {
 } from '@daybird/core';
 import { zipFiles } from '@daybird/ui';
 import type { AppController, ImportOffer } from './controller.ts';
-import { pickFile, saveFile } from './files.ts';
+import { pickCalendarFile, saveFile } from './files.ts';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** ⇧⌘I: picks an `.ics` file and asks which calendar takes its events. */
 export async function importFile(app: AppController): Promise<void> {
-  const file = await pickFile('.ics,text/calendar');
+  const file = await pickCalendarFile();
   if (!file) return;
   let text: string;
   try {
@@ -78,9 +78,20 @@ export async function importInto(
 const calendarText = (app: AppController, c: Calendar) =>
   writeCalendar(withDaybirdStamp(c.document, app.version));
 
+/** Saves a file, and says when it couldn't. */
+function exportFile(
+  app: AppController,
+  name: string,
+  ...file: [Uint8Array<ArrayBuffer> | string, string]
+): void {
+  saveFile(name, ...file).catch((e: unknown) => {
+    app.say(`Couldn’t export ${name}: ${message(e)}`, { tone: 'error' });
+  });
+}
+
 /** Saves a copy of one calendar's file. */
 export function exportCalendar(app: AppController, c: Calendar): void {
-  saveFile(c.id.split('/').pop() ?? c.id, calendarText(app, c), 'text/calendar');
+  exportFile(app, c.id.split('/').pop() ?? c.id, calendarText(app, c), 'text/calendar');
 }
 
 /** Saves a `.zip` of every calendar file. */
@@ -88,5 +99,10 @@ export function exportAll(app: AppController): void {
   const calendars = app.calendars.peek().filter((c) => !c.error);
   const files = calendars.map((c) => ({ name: c.id.split('/').pop() ?? c.id, text: calendarText(app, c) }));
   const day = todayIn(app.now.peek(), app.displayZone);
-  saveFile(`Daybird Calendars ${day}.zip`, zipFiles(files, new Date(app.now.peek())), 'application/zip');
+  exportFile(
+    app,
+    `Daybird Calendars ${day}.zip`,
+    zipFiles(files, new Date(app.now.peek())),
+    'application/zip',
+  );
 }

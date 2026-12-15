@@ -29,7 +29,7 @@ import { buildCommands } from './app/commands.ts';
 import { AppController, type FolderChooser } from './app/controller.ts';
 import { loadFolderSettings } from './app/calendarActions.ts';
 import { loadTrashedCalendars } from './app/trashActions.ts';
-import { browserNotification, startReminders, type ReminderMessage } from './app/reminders.ts';
+import { browserNotification, nativeWait, startReminders, type ReminderMessage } from './app/reminders.ts';
 import { nativeBridge, type DaybirdNative, type NativeFolder } from './app/native.ts';
 import { menuSender, nativeMenu, watchMenuInputs } from './app/nativeMenu.ts';
 import { importOpenedFiles } from './app/openedFiles.ts';
@@ -42,7 +42,7 @@ const CLOCK_MS = 30_000;
 const REFRESH_MS = 15_000;
 /** How long switching folders waits for the old one's saves (PRD §3.7). */
 const SWITCH_WAIT_MS = 5_000;
-/** How long a closing desktop window waits for saves; the main process gives up at 3 s. */
+/** How long a closing desktop window waits for saves; the app gives up at 3 s. */
 const CLOSE_WAIT_MS = 2_500;
 
 const root = document.getElementById('app')!;
@@ -266,7 +266,8 @@ function start(): void {
     });
   });
   watchFolder(app);
-  startReminders(app, localFiredReminders(), native ? nativeNotifier(native) : browserNotification);
+  if (native) startReminders(app, localFiredReminders(), nativeNotifier(native), nativeWait(native));
+  else startReminders(app, localFiredReminders(), browserNotification);
   every(CLOCK_MS, () => shown.tick());
   addEventListener('focus', () => shown.tick());
   if (import.meta.env.DEV) Object.assign(globalThis, { daybird: { app, catalog } });
@@ -286,10 +287,13 @@ function start(): void {
       if (inText && !catalog.get(id)?.global) return;
       catalog.run(id);
     });
-    // Closing: give saves a moment to land, keep a snapshot of whatever didn't, then let the window go.
+    // Quitting: give saves a moment to land, keep a snapshot of whatever didn't, then let the app go. One snapshot
+    // comes first: a hidden page's timers run late, and the app may not wait for the second.
     native.onCloseRequested(() => {
-      void saved(shown, CLOSE_WAIT_MS)
-        .then(() => shown.session.peek()?.flushSnapshot())
+      const keep = () => shown.session.peek()?.flushSnapshot();
+      void Promise.resolve(keep())
+        .then(() => saved(shown, CLOSE_WAIT_MS))
+        .then(keep)
         .catch((e: unknown) => console.error('Could not keep a recovery snapshot:', e))
         .finally(() => native.closeReady());
     });

@@ -1,6 +1,6 @@
 # Daybird — product requirements
 
-Daybird is a calendar for one person. It runs as a desktop app (Electron), in the browser, from a self-hosted NAS server, and as a `daybird` command line, all on the same engine and the same folder of calendar files. Code cites this document as `PRD §n`.
+Daybird is a calendar for one person. It runs as a desktop app (Tauri), in the browser, from a self-hosted NAS server, and as a `daybird` command line, all on the same engine and the same folder of calendar files. Code cites this document as `PRD §n`.
 
 ## §1 Goals
 
@@ -272,7 +272,7 @@ All views share: the shown date (the anchor), the selected occurrence (at most o
 - An event's `VALARM`s with `ACTION:DISPLAY` or `AUDIO` show as reminders; other actions (`EMAIL`) are kept but not shown or rung. A trigger from the end (`RELATED=END`) or at a set time is shown in words and kept, and can be removed.
 - The popover's Reminder rows offer: at time of event, 5, 10, 15, 30 minutes, 1 hour, 2 hours, 1 day, 2 days, 1 week before; Custom… (0–999 minutes, hours, days or weeks before); all-day events: on the day at 9:00, the day before at 9:00, a week before at 9:00 (9:00 on the display zone's clock). Add Reminder adds 10 minutes before (all-day: on the day at 9:00), up to 5 per event; each row has a remove button.
 - While a window is open, reminders of the shown calendars ring at their time: a sticky notice in the status bar ("Standup: Today at 3:10 PM · Room 4") with Show, which opens the event's day and selects it, and a system notification when Show notifications is on. A click on the notification brings the window forward and shows the event.
-- Desktop: a native notification. Browser: the Notification API; turning on Show notifications in Settings asks the browser's permission, and the setting reads as off until it's given. Only one window rings (Web Lock).
+- Desktop: a native notification, also while the window is closed or in front; on macOS the first one asks for permission. Reminders keep their time while the window is hidden. Browser: the Notification API; turning on Show notifications in Settings asks the browser's permission, and the setting reads as off until it's given. Only one window rings (Web Lock).
 - A reminder missed while no window was open rings once on opening if it's less than an hour old; older ones are skipped. Reminders up to 60 days before their event are rung.
 - The window looks at least once a minute, and again on every change to the calendars or the display zone. A rung reminder is remembered per device for 3 days, by event, occurrence and time, so it never rings twice; moving the event makes it ring again at the new time. `ACKNOWLEDGED` is not written in 1.0.
 
@@ -327,9 +327,11 @@ Context menus: an event (Open, Cut, Copy, Duplicate, Delete; the calendar change
 
 ## §14 Desktop
 
-- Electron, the shared static build, a hidden title bar with inset traffic lights on macOS. Native menu from the catalog (Daybird, File, Edit, View, Go, Window, Help).
-- `DAYBIRD_HEADLESS=1` runs it with no window shown, for checks. `DAYBIRD_USER_DATA`, `DAYBIRD_DOCUMENTS` and `DAYBIRD_FOLDER` move its own files, the folder it offers Daybird in and the calendar folder, so checks never touch the owner's. A headless run, or one with any of these set, offers Documents/Daybird in the overridden Documents folder and never looks at iCloud Drive.
-- Window size and position remembered. Closing the last window quits on Windows and Linux, stays in the Dock on macOS. On macOS closing hides the window and keeps its page, so reminders keep firing while the app runs with no window; clicking the Dock icon or a reminder shows it again. Quitting closes it as on the other systems, finishing saves first.
+- Tauri, the shared static build inside, shown by the system's web view (WebKit on macOS and Linux, WebView2 on Windows), a hidden title bar with inset traffic lights on macOS. Native menu from the catalog (Daybird, File, Edit, View, Go, Window, Help).
+- `DAYBIRD_HEADLESS=1` runs it with no window shown, for checks. `DAYBIRD_USER_DATA`, `DAYBIRD_DOCUMENTS` and `DAYBIRD_FOLDER` move its own files, the folder it offers Daybird in and the calendar folder, so checks never touch the owner's. A headless run with no `DAYBIRD_USER_DATA` gets a throwaway profile. It puts nothing on the screen: dialogs are cancelled and noted, and so are notifications. A headless run, or one with any of these set, offers Documents/Daybird in the overridden Documents folder and never looks at iCloud Drive.
+- On its first start it takes over the settings the Electron versions (1.1.0 and earlier) kept.
+- Window size, position and zoom remembered. Closing the last window quits on Windows and Linux, stays in the Dock on macOS. On macOS closing hides the window and keeps its page, so reminders keep firing while the app runs with no window; clicking the Dock icon or a reminder shows it again. Quitting closes it as on the other systems, finishing saves first; so do Quit in the Dock, logging out and shutting down. An app that can't finish within 3 seconds ends anyway, with a recovery snapshot (§3.6).
+- Import… (§11) asks for an `.ics` file with the system's dialog, and Export asks where to save, starting in Downloads.
 - Opening an `.ics` file from the Finder or the Explorer, or passing one on the command line (`Daybird invite.ics`), imports it (§11): the Import dialog asks which calendar, one file at a time. Files opened before a calendar folder is open wait until it is. A file that can't be read (gone, not a file, over 20 MB) gets an error notice. The packages register Daybird for `.ics` files as a viewer, so it is offered under Open With without taking over the default.
 - The app icon is `assets/icon.svg`: a calendar page with a bird on the blue accent. `just icons` renders it into `apps/desktop/build` (`icon.icns`, `icon.ico`, `icon.png`), which is committed.
 
