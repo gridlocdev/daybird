@@ -114,7 +114,8 @@
 }
 .db-mini-row {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  /* From 0: WebKit counts a round day's margins twice in its smallest size, which would widen the columns. */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .db-mini-weekday {
   padding: 2px 0;

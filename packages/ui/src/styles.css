@@ -621,7 +621,8 @@ kbd {
 }
 .db-shortcuts section {
   break-inside: avoid;
-  margin-bottom: 16px;
+  /* Not a margin: WebKit would start the second column with it. */
+  padding-bottom: 16px;
 }
 .db-shortcuts h3 {
   margin: 0 0 6px;

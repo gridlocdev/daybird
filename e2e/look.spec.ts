@@ -113,6 +113,32 @@ test.describe('Appearance', () => {
     await allDay.uncheck();
   });
 
+  test('columns line up: the mini month under its weekdays, the shortcut lists side by side', async ({
+    page,
+  }) => {
+    // Each column's middle, so a day's margins don't count.
+    const middles = (selector: string) =>
+      page.locator(`.db-sidebar ${selector}`).evaluateAll((all) =>
+        all.slice(0, 7).map((el) => {
+          const box = el.getBoundingClientRect();
+          return Math.round(box.x + box.width / 2);
+        }),
+      );
+    expect(await middles('.db-mini-day')).toEqual(await middles('.db-mini-weekday'));
+    await page.keyboard.press('ControlOrMeta+Slash');
+    const headings = page
+      .getByRole('dialog', { name: 'Keyboard Shortcuts' })
+      .getByRole('heading', { level: 3 });
+    await expect(headings.first()).toBeVisible();
+    const tops = await headings.evaluateAll((all) => {
+      const places = all.map((el) => el.getBoundingClientRect());
+      const first = (x: number) => Math.min(...places.filter((p) => p.x === x).map((p) => p.y));
+      return [...new Set(places.map((p) => p.x))].map(first);
+    });
+    expect(tops).toHaveLength(2);
+    expect(Math.abs(tops[0]! - tops[1]!)).toBeLessThan(1);
+  });
+
   test('reduced motion turns off every transition and animation', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const today = page.getByRole('button', { name: 'Today' });

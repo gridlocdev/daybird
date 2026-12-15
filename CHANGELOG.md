@@ -18,6 +18,7 @@
 - On a Mac, choosing **Quit** from the Dock, logging out and shutting down wait for Daybird to save, as **⌘Q** does.
 - In Safari, **Tab** reaches every button, checkbox and event, not only text fields, and a clicked button keeps the keyboard. **Backspace** with nothing selected no longer goes back a page and out of Daybird.
 - **Esc** pressed the moment an event's popover or a window opens closes it. It was sometimes ignored.
+- In Safari, the mini month's days line up with their weekdays, and both columns of the Keyboard Shortcuts window start at the same height.
 - If you build Daybird yourself: `just install-desktop` offers to quit a running Daybird, installs, and opens it again.
 
 ## 1.1.0 - 2026-11-22
