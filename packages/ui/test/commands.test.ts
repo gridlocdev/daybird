@@ -8,6 +8,7 @@ import {
   filterEntries,
   formatSequence,
   isSubmitKey,
+  isMac,
   isUndoKey,
   listenForKeys,
   listStep,
@@ -326,17 +327,19 @@ describe('the shortcut finder', () => {
 });
 
 /** A key press that a listener can cancel and stop, like the browser's. */
+/** A key press; `mod` holds the command key of the system the tests run on: ⌘ on a Mac, Ctrl elsewhere. */
 class FakeKey extends Event {
   readonly key: string;
   readonly code = '';
   readonly metaKey: boolean;
-  readonly ctrlKey = false;
+  readonly ctrlKey: boolean;
   readonly shiftKey = false;
   readonly altKey = false;
-  constructor(key: string, metaKey = false) {
+  constructor(key: string, mod = false) {
     super('keydown', { cancelable: true });
     this.key = key;
-    this.metaKey = metaKey;
+    this.metaKey = mod && isMac;
+    this.ctrlKey = mod && !isMac;
   }
 }
 
@@ -349,8 +352,8 @@ describe('capturing keys for the finder', () => {
   function setup() {
     const target = fakeWindow();
     const { c, ran } = catalog();
-    const press = (k: string, meta = false) => {
-      const e = new FakeKey(k, meta);
+    const press = (k: string, mod = false) => {
+      const e = new FakeKey(k, mod);
       target.dispatchEvent(e);
       return e;
     };

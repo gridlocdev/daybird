@@ -401,16 +401,24 @@ fn main() {
         })
         .build(context)
         .expect("Daybird could not start")
-        .run(|app, event| match event {
-            #[cfg(target_os = "macos")]
-            RunEvent::Opened { urls } => {
-                files_opened(app, urls.iter().filter_map(|u| u.to_file_path().ok()).collect());
-            }
-            #[cfg(target_os = "macos")]
-            RunEvent::Reopen { .. } => window::bring_forward(app),
-            _ => {}
-        });
+        .run(on_run_event);
 }
+
+/// Files opened from the Finder, and the Dock icon clicked while the window is closed. Other systems pass files on
+/// the command line (the single-instance plugin above) and have no Dock.
+#[cfg(target_os = "macos")]
+fn on_run_event(app: &AppHandle, event: RunEvent) {
+    match event {
+        RunEvent::Opened { urls } => {
+            files_opened(app, urls.iter().filter_map(|u| u.to_file_path().ok()).collect());
+        }
+        RunEvent::Reopen { .. } => window::bring_forward(app),
+        _ => {}
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn on_run_event(_app: &AppHandle, _event: RunEvent) {}
 
 #[cfg(all(test, target_os = "macos"))]
 mod typing_tests {

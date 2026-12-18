@@ -9,11 +9,72 @@ import {
   TRASH_PATH,
   memorySnapshots,
   type ConflictChoice,
+  type WriteOptions,
 } from '../src/index.ts';
 import { RANDOM_TIMEOUT, runRandomOps, type Op } from './support/randomOps.ts';
 
+/** How many turns of the event loop each answer from the store takes: far more than the fake clock yields. */
+const LATE_TURNS = 50;
+
+/** One turn of the event loop. `setImmediate` is not on the fake clock, so this is real time passing. */
+const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+async function turns(n: number): Promise<void> {
+  for (let i = 0; i < n; i++) await turn();
+}
+
+/**
+ * The folder as a busy machine answers it: every answer lands many turns of the event loop late, off the fake
+ * clock, as a real store's can (even the memory store hashes with `crypto.subtle`, which works off the main
+ * thread). On a slow CI runner, writes were still in flight after every fake second of `settle`. `idle()` waits
+ * until no answer is outstanding, so how fast the machine is never decides what a seed does.
+ */
+class SlowStore extends MemoryStore {
+  readonly #pending = new Set<Promise<unknown>>();
+
+  override list(dir: string) {
+    return this.#late(super.list(dir));
+  }
+  override read(path: string) {
+    return this.#late(super.read(path));
+  }
+  override write(path: string, bytes: Uint8Array, opts?: WriteOptions) {
+    return this.#late(super.write(path, bytes, opts));
+  }
+  override move(from: string, to: string) {
+    return this.#late(super.move(from, to));
+  }
+  override remove(path: string) {
+    return this.#late(super.remove(path));
+  }
+
+  async idle(): Promise<void> {
+    for (;;) {
+      // After a turn, the work an answer started has asked the store for its next step.
+      await turn();
+      if (!this.#pending.size) return;
+      await Promise.allSettled([...this.#pending]);
+    }
+  }
+
+  #late<T>(answer: Promise<T>): Promise<T> {
+    const late = answer.finally(() => turns(LATE_TURNS));
+    this.#pending.add(late);
+    const done = () => void this.#pending.delete(late);
+    late.then(done, done);
+    return late;
+  }
+}
+
+/** Lets the store answer everything it was asked, then moves the fake clock on, then lets it answer again. */
+async function pass(w: World, ms: number): Promise<void> {
+  await w.store.idle();
+  await vi.advanceTimersByTimeAsync(ms);
+  await w.store.idle();
+}
+
 interface World {
-  store: MemoryStore;
+  store: SlowStore;
   session: FolderSession;
   outside: number;
 }
@@ -108,14 +169,14 @@ const ops: Op<World>[] = [
     name: 'time passes',
     weight: 2,
     run: async (w, r) => {
-      await vi.advanceTimersByTimeAsync(r.pick([0, 50, 400, 1000]));
+      await pass(w, r.pick([0, 50, 400, 1000]));
     },
   },
 ];
 
 async function settle(w: World): Promise<void> {
   for (let i = 0; i < 40; i++) {
-    await vi.advanceTimersByTimeAsync(1000);
+    await pass(w, 1000);
     for (const c of w.session.conflicts.peek()) await w.session.resolve(c.path, 'keepMine');
     for (const [path, state] of w.session.states.peek()) if (state === 'failed') w.session.tryAgain(path);
     const busy = [...w.session.states.peek().values()].some((s) => s !== 'clean' && s !== 'removed');
@@ -129,7 +190,7 @@ it(
   async () => {
     await runRandomOps<World>({
       setup: async () => {
-        const store = new MemoryStore('Calendars', {
+        const store = new SlowStore('Calendars', {
           'Home.ics': ics('Home', vevent('h1', 'Lunch')),
           'Work.ics': ics('Work'),
         });

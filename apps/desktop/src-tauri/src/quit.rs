@@ -18,6 +18,7 @@ const STORAGE_WAIT: Duration = Duration::from_millis(1000);
 pub struct Quit {
     asked: AtomicBool,
     /// The system asked (the Dock's Quit, logging out, shutting down) and waits for an answer.
+    #[cfg(target_os = "macos")]
     system_waits: AtomicBool,
     page_ready: Mutex<Option<Sender<()>>>,
 }
