@@ -122,7 +122,6 @@ pub fn write_json(file: &Path, value: &impl serde::Serialize) -> io::Result<()> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::temp_dir;
 
     #[test]
     fn temporary_files_are_told_from_the_users() {
@@ -135,7 +134,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn saving_a_linked_file_keeps_the_link() {
-        let temp = temp_dir();
+        let temp = crate::testing::temp_dir();
         let (real, link) = (temp.path().join("real.ics"), temp.path().join("link.ics"));
         fs::write(&real, "old").unwrap();
         std::os::unix::fs::symlink(&real, &link).unwrap();

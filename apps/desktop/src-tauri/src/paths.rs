@@ -107,7 +107,11 @@ mod tests {
         data_paths(&env, is_headless(&env), Path::new("/config"), || PathBuf::from("/temp/run"))
     }
 
-    #[cfg(unix)]
+    /// An absolute path on every system: on Windows "/profile" has no drive and would gain the current one.
+    fn absolute(name: &str) -> PathBuf {
+        std::env::temp_dir().join(name)
+    }
+
     #[test]
     fn a_check_never_uses_the_owners_files() {
         let own = paths(&[("DAYBIRD_HEADLESS", "0"), ("DAYBIRD_FOLDER", "")]);
@@ -117,20 +121,18 @@ mod tests {
         assert_eq!(headless.data, Path::new("/temp/run"));
         assert_eq!(headless.documents.as_deref(), Some(Path::new("/temp/run/Documents")));
         assert!(headless.own_data && headless.checked);
+        let (profile, documents, calendars) =
+            (absolute("profile"), absolute("documents"), absolute("calendars"));
         let named = paths(&[
             ("DAYBIRD_HEADLESS", "1"),
-            ("DAYBIRD_USER_DATA", "/profile"),
-            ("DAYBIRD_DOCUMENTS", "/documents"),
-            ("DAYBIRD_FOLDER", "/calendars"),
+            ("DAYBIRD_USER_DATA", profile.to_str().unwrap()),
+            ("DAYBIRD_DOCUMENTS", documents.to_str().unwrap()),
+            ("DAYBIRD_FOLDER", calendars.to_str().unwrap()),
         ]);
-        assert_eq!(
-            (&*named.data, named.folder.as_deref()),
-            (Path::new("/profile"), Some(Path::new("/calendars")))
-        );
-        assert_eq!(named.documents.as_deref(), Some(Path::new("/documents")));
+        assert_eq!((&*named.data, named.folder.as_deref()), (&*profile, Some(&*calendars)));
+        assert_eq!(named.documents, Some(documents));
     }
 
-    #[cfg(unix)]
     #[test]
     fn the_daybird_folder_goes_in_icloud_drive_only_for_the_owner() {
         let parent = |p: &DataPaths, mac, cloud: bool| {
@@ -147,8 +149,9 @@ mod tests {
         for name in ["DAYBIRD_USER_DATA", "DAYBIRD_DOCUMENTS", "DAYBIRD_FOLDER"] {
             assert_eq!(parent(&paths(&[(name, "/x")]), true, true).label, "Documents", "{name}");
         }
-        let check = paths(&[("DAYBIRD_DOCUMENTS", "/documents")]);
-        assert_eq!(parent(&check, true, true).path, Path::new("/documents"));
+        let documents = absolute("documents");
+        let check = paths(&[("DAYBIRD_DOCUMENTS", documents.to_str().unwrap())]);
+        assert_eq!(parent(&check, true, true).path, documents);
     }
 
     #[test]

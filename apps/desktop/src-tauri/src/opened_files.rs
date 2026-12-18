@@ -69,12 +69,15 @@ mod tests {
     use super::*;
     use crate::testing::temp_dir;
 
-    #[cfg(unix)]
     #[test]
     fn finds_the_calendar_files_among_the_arguments() {
-        let args = ["--flag.ics", "a.ics", "/x/B.ICS", "notes.txt", "../c.ics"].map(String::from);
-        let found = ics_arguments(&args, Path::new("/home/me"));
-        assert_eq!(found, ["/home/me/a.ics", "/x/B.ICS", "/home/me/../c.ics"].map(PathBuf::from));
+        // Absolute paths on every system: on Windows one starting with "/" has no drive.
+        let (cwd, other) = (std::env::temp_dir().join("me"), std::env::temp_dir().join("x").join("B.ICS"));
+        let args =
+            ["--flag.ics", "a.ics", other.to_str().unwrap(), "notes.txt", "../c.ics"].map(String::from);
+        // Windows takes out "..", as its file APIs would; elsewhere ".." may follow a link, so it stays.
+        let parent = if cfg!(windows) { std::env::temp_dir().join("c.ics") } else { cwd.join("../c.ics") };
+        assert_eq!(ics_arguments(&args, &cwd), [cwd.join("a.ics"), other, parent]);
     }
 
     #[test]
