@@ -167,7 +167,7 @@ pub fn create(app: &AppHandle, imported: &BTreeMap<String, String>) -> tauri::Re
         .inner_size(place.width, place.height)
         .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
         .visible(false)
-        // WebKit can put a hidden page to sleep, reminders and unsaved changes with it (macOS 14 and later obey this).
+        // WebKit can put a hidden page to sleep, reminders and unsaved changes with it.
         .background_throttling(BackgroundThrottlingPolicy::Disabled)
         .initialization_script(include_str!("bridge.js").replace("__HOST__", &host.to_string()))
         .initialization_script(if headless { HEADLESS_PAGE } else { "" })

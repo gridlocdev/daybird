@@ -4,7 +4,7 @@ You can run Daybird as a desktop app on Linux, macOS or Windows, from source in 
 
 ## What you need
 
-- For the desktop app: Linux on x86-64, macOS 13 or later (Apple silicon or Intel), or Windows 10 or later on x86-64.
+- For the desktop app: Linux on x86-64, macOS 15.4 or later (Apple silicon or Intel), or Windows 10 or later on x86-64.
 - For running from source, the NAS server or the command line: Node 22.18 or later, pnpm (through `corepack enable`) and [just](https://github.com/casey/just).
 
 ## Download
