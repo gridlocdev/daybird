@@ -23,40 +23,31 @@
 
 ## 1.1.0 - 2026-11-22
 
-- The browser build opens a folder of calendars from your computer with **Open Calendar Folder…** (⌘O). Chrome and Edge save to it. Firefox and Safari open it read-only: you can look at, search and export it, and the commands that would change it are off and say why.
-- A dialog whose fields are all off still takes the keyboard, so Escape closes it.
+### What's new
+
+- **Open a calendar folder in the browser.** **Open Calendar Folder…** (⌘O, Ctrl+O) now works in the browser too, so you can use the same folder of `.ics` files as the desktop app. In Chrome and Edge, Daybird saves your changes to the folder. Firefox and Safari can only give Daybird a copy of the folder's files, so there it opens read-only: you can look at, search and export every calendar, and the commands that would change one are greyed out, with the reason on hover. The browser doesn't keep access to the folder, so you pick it again on your next visit.
 
 ## 1.0.1 - 2026-11-17
 
-- The ‹ Today › buttons in the toolbar stay put as the title changes width: the title keeps room for its longest form, and the buttons sit centred between it and the view buttons.
+### Improvements
+
+- **The ‹ Today › buttons stay put.** They used to shift sideways as the title above the calendar changed width ("May 2026" to "September 2026", say). The title now keeps room for its longest form, and the buttons sit centred between it and the view buttons, so you can keep clicking in one place.
 
 ## 1.0.0 - 2026-11-17
 
-The first release.
+The first release of Daybird, a calendar you can run almost entirely from the keyboard, on Linux, macOS or Windows. Each calendar is a plain `.ics` file in a folder you choose.
 
-- The app shell: Day, Week, Month, Year and Agenda views with a toolbar to move through time, a sidebar with a mini month, the command menu (⌘K), the Keyboard Shortcuts window (⌘/), and Settings for appearance, accent colour, the first day of the week and week numbers.
-- The desktop app for macOS, Windows and Linux, with a native menu bar.
-- Daybird reads and writes `.ics` files itself. A file it hasn't changed is written back byte for byte, properties and components it doesn't know are kept, and a file it can't make sense of is refused with the line that went wrong.
-- Time zones come from the system's own zone data, so every IANA zone works. Windows zone names in Outlook files are understood, a file's own VTIMEZONE is used when a name is unknown, and a VTIMEZONE is written for each zone a file needs.
-- Repeating events follow every part of the iCalendar repeat rules, including extra and skipped dates, and a repeat is described in plain words such as "Every month on the last Friday".
-- Events can be created, changed, moved between calendars and deleted, and a change to a repeating event can apply to one occurrence, to it and the ones after, or to all of them. Deleted events go to the Trash, and every change can be undone.
-- Every change saves as soon as it's made, one file at a time, and a save that fails is retried and then offered again with Try Again. A calendar changed or deleted somewhere else while this window has unsaved changes opens a dialog to save a copy, keep this window's version or take the other one; nothing is overwritten without asking. Changes made elsewhere are picked up when the window comes to the front, and unsaved changes left by a closed window can be restored.
-- Week and Day show events in a time grid: overlapping events side by side, all-day events in a strip on top, events past midnight in both days, and a line at the time now. Hours can be made taller or shorter.
-- Month shows bars that wrap at week ends and a line for each timed event, as many as the window fits, with "N more" listing the rest of a day.
-- The sidebar lists the calendars: show or hide each one on this device, add, rename, recolour and delete calendars, and pick the default calendar for new events, which every device opening the folder shares. A deleted calendar goes to the Trash for 30 days. The mini month marks days with events and shows the visible days as one rounded band, and the sidebar can be resized.
-- Year tints each day by how busy it is and rings today. Agenda lists the events from a day on under day headings, loads 60 more days as it scrolls, and can show earlier days.
-- Search (⌘F) finds events by title, place or notes, ignoring accents and case, and lists them nearest first; Return shows the first one.
-- The Trash in the sidebar lists deleted events and calendars, which can be restored or deleted for good; calendars are kept for 30 days.
-- Reminders: up to five per event from the popover, rung at their time in the status bar and as a system notification, once per device. A reminder missed while Daybird was closed rings on opening if it's less than an hour old.
-- Import (⇧⌘I) adds the events of an `.ics` file to a calendar or a new one, skipping events already there. Export saves one calendar as an `.ics` file, and Export All saves every calendar in a zip.
-- The desktop app keeps calendars in a folder you choose, Documents/Daybird by default, and Open Calendar Folder… switches to another. Saves are atomic and take turns with other programs saving the same file.
-- In a browser without folder access, calendars are kept in the browser's own storage.
-- The NAS server: `daybird-server --dir <folder>` serves the web app and one calendar folder, which every browser that opens it shares. Saves take turns with other programs as on the desktop, and a save over a change made elsewhere asks what to keep. A Docker image and a compose example are included; the server has no accounts and belongs behind a reverse proxy that asks for a login.
-- Events are made by dragging on the grid, double-clicking, or ⌘N, and edited in a popover beside them that saves as you type; a whole visit to the popover undoes in one step, and Escape takes back a new event you haven't touched.
-- Events move by dragging, in Month by days, and with the arrow keys; dragging an edge changes when one starts or ends, and Option-drag copies. Escape cancels a drag. Cut, copy, paste and duplicate work on the selected event, and right-clicking an event or empty grid opens a menu.
-- The popover's Repeat menu makes an event repeat, and Custom… sets every few days, weeks, months or years, the weekdays, the day of the month or "the third Tuesday", the months, and an end date or count. A rule it can't show stays in words and can be replaced with a simple one.
-- Time zone support in Settings adds a picker for the zone times show in, in Settings and the toolbar, and a Time zone field in the popover. Without it, an event in another zone shows its own time in the popover. Dragging or pasting an event in another zone keeps its zone.
-- The `daybird` command line lists the events in a range, adds, changes and deletes events (one occurrence of a repeating event with `--occurrence`), lists the calendars, and imports and exports `.ics` files, with `--json` output. It saves against what it read, so it never overwrites a change made meanwhile by the app or another program.
-- Opening an `.ics` file with the desktop app, from the Finder, the Explorer or the command line, asks which calendar to import it into.
-- On a Mac, closing the window keeps Daybird in the Dock, and reminders keep ringing.
-- Daybird has an app icon: a calendar page with a bird.
+### What's new
+
+- **Five views.** Day, Week, Month, Year and Agenda, one key each (**D**, **W**, **M**, **Y**, **A**), with **J** and **K** to move through time and **T** for today.
+- **Every command from the keyboard.** Press **Ctrl+K** (**⌘K** on a Mac) to run any command by name, and **Ctrl+/** (**⌘/**) to see every shortcut.
+- **Make and change events your way.** Drag on the grid, double-click, or press **N**. Edit in a popover that saves as you type. Move events by dragging or with the arrow keys, drag an edge to change the length, and hold Option (Alt on Windows and Linux) as you drag to copy.
+- **Repeating events.** Every day, week, month or year, on chosen weekdays, "the third Tuesday" or "the last Friday", until a date or a number of times. A change can apply to one occurrence, to it and the ones after, or to all of them.
+- **Your files, not a database.** Daybird reads and writes standard iCalendar files that any other calendar app can open, and keeps everything in them it doesn't understand. A file it hasn't changed is written back byte for byte.
+- **Nothing is overwritten without asking.** Every change saves at once. If a calendar was changed somewhere else meanwhile, a dialog lets you keep yours, take theirs, or save yours as a copy. Every change to an event can be undone, and deleted events and calendars stay in the **Trash** for 30 days.
+- **Time zones.** Turn on time zone support in **Settings** to show times in any zone and give each event its own.
+- **Reminders.** Give an event up to five. They show in the status bar and as a system notification while Daybird is open, and on a Mac they keep ringing after you close the window.
+- **Search.** **Ctrl+F** (**⌘F**) finds events by title, place or notes.
+- **Import and export.** Bring events in from another calendar app's `.ics` file, and save one calendar as an `.ics` file or all of them as a `.zip`. Opening an `.ics` file with Daybird, from the file manager or the command line, asks which calendar to add it to.
+- **Run it on a NAS.** A Docker image, built from the source, serves one calendar folder to every browser that opens it. It has no accounts, so put it behind a reverse proxy that asks for a login.
+- **The `daybird` command line.** List, add, change and delete events from a terminal or a script, with JSON output.
